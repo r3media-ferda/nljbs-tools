@@ -227,7 +227,7 @@ def sharpness(path, t, dur, rot):
     calibrated on the Basye shoot, where Avery's "too shaky" shot measured 11 against 85-165 for clean shots."""
     w, h = 270, 480
     raw = subprocess.run([media.FFMPEG, "-v", "error", "-ss", f"{t:.3f}", "-t", f"{dur:.3f}", "-i", path,
-                          "-vf", f"{TURN[rot]},scale={w}:{h},format=gray", "-f", "rawvideo", "-"],
+                          "-vf", f"{TURN[rot]},fps=30000/1001,scale={w}:{h},format=gray", "-f", "rawvideo", "-"],
                          capture_output=True, check=True).stdout
     f = np.frombuffer(raw, np.uint8)[: len(raw) // (w * h) * w * h].reshape(-1, h, w).astype(np.float32)
     return np.array([np.var(a[1:-1, 1:-1] * 4 - a[:-2, 1:-1] - a[2:, 1:-1] - a[1:-1, :-2] - a[1:-1, 2:]) for a in f])
@@ -244,7 +244,7 @@ def faces(path, t, n, rot):
     if _FACES is None:
         _FACES = cv2.FaceDetectorYN.create(str(media.WORK_ROOT / "models" / "yunet.onnx"), "", (270, 480), 0.6)
     raw = subprocess.run([media.FFMPEG, "-v", "error", "-ss", f"{max(0.0, t):.3f}", "-i", path, "-frames:v", str(n),
-                          "-vf", f"{TURN[rot]},scale=270:480,format=bgr24", "-f", "rawvideo", "-"],
+                          "-vf", f"{TURN[rot]},fps=30000/1001,scale=270:480,format=bgr24", "-f", "rawvideo", "-"],
                          capture_output=True, check=True).stdout
     f = np.frombuffer(raw, np.uint8)[: len(raw) // (270 * 480 * 3) * 270 * 480 * 3].reshape(-1, 480, 270, 3)
     return [_FACES.detect(np.ascontiguousarray(x))[1] is not None for x in f]
@@ -360,23 +360,58 @@ def apply_fixes(ws, fixes):
     return out
 
 
-def captions(segs, words, fixes):
+def merge_orphans(groups, max_chars, short=6, slack=10, gap=0.6):
+    """A one-word card of `short` characters or less ("the", "best", "spot") is left behind when the next word is a
+    long name that will not fit. Merge it into the neighbour (same segment, under `gap` s away) that makes the shorter
+    card, as long as that card stays within max_chars + slack."""
+    text = lambda g: " ".join(x["w"] for x in g)
+    i = 0
+    while i < len(groups):
+        g = groups[i]
+        if len(g) == 1 and len(g[0]["w"].strip(".,?!")) <= short and len(groups) > 1:
+            opts = []
+            if i > 0 and g[0]["t0"] - groups[i - 1][-1]["t1"] < gap and not re.search(r"[.?!]$", groups[i - 1][-1]["w"]):
+                opts.append((len(text(groups[i - 1] + g)), i - 1))
+            if i + 1 < len(groups) and groups[i + 1][0]["t0"] - g[0]["t1"] < gap and not re.search(r"[.?!]$", g[0]["w"]):
+                opts.append((len(text(g + groups[i + 1])), i + 1))
+            opts = [o for o in opts if o[0] <= max_chars + slack]
+            if opts:
+                _, j = min(opts)
+                lo = min(i, j)
+                groups[lo:lo + 2] = [groups[lo] + groups[lo + 1]]
+                continue
+        i += 1
+    return groups
+
+
+def captions(segs, words, fixes, style=None):
+    """Caption cards per dialogue segment. Default (Pale Fire): up to 3 words. A style with max_chars (Dayton: about
+    15) packs up to max_words words while the card stays under max_chars. A `fix:` phrase is one token, so store and
+    product names never split across cards."""
+    st = style or {}
+    max_words, max_chars = st.get("max_words", 3), st.get("max_chars")
     cards = []
     for s in segs:
         if s["first"] is None:
             continue
         off = s["start"] / FPS - s["inp"]
         ws = apply_fixes([w for w in words[s["clip"]] if s["inp"] <= w["t0"] < s["out"] - 0.05], fixes)
-        cur = []
+        cur, groups = [], []
         for i, w in enumerate(ws):
             cur.append(w)
-            end_here = (len(cur) == 3 or re.search(r"[.?!,]$", w["w"]) or i == len(ws) - 1
+            nxt = ws[i + 1]["w"] if i + 1 < len(ws) else ""
+            too_long = max_chars and len(" ".join(x["w"] for x in cur) + " " + nxt) > max_chars
+            end_here = (len(cur) == max_words or too_long or re.search(r"[.?!,]$", w["w"]) or i == len(ws) - 1
                         or ws[i + 1]["t0"] - w["t1"] > 0.30)
             if end_here:
-                a = max(cur[0]["t0"] + off, s["start"] / FPS)
-                b = min(cur[-1]["t1"] + off + 0.15, (s["start"] + s["len"]) / FPS)
-                cards.append((a, b, " ".join(x["w"] for x in cur).rstrip(".,")))
+                groups.append(cur)
                 cur = []
+        if max_chars:
+            groups = merge_orphans(groups, max_chars)
+        for g in groups:
+            a = max(g[0]["t0"] + off, s["start"] / FPS)
+            b = min(g[-1]["t1"] + off + 0.15, (s["start"] + s["len"]) / FPS)
+            cards.append((a, b, " ".join(x["w"] for x in g).rstrip(".,")))
     for i in range(len(cards) - 1):  # close gaps under 2 frames so cards don't flicker
         a, b, txt = cards[i]
         if cards[i + 1][0] - b < 2 / FPS:
@@ -390,8 +425,51 @@ def mont(size, weight=None):
     return f
 
 
-def caption_png(text, out):
-    """Transparent 1080x1920 caption card: Montserrat ExtraBold, white with a black edge, centred at CAPTION_Y."""
+def rgba(c):
+    c = str(c).lstrip("#")
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+
+
+def styled_png(lines, out, st, y=None):
+    """Transparent 1080x1920 card in a client style: style keys font (path), index (face in a .ttc), size, color,
+    edge, edge_width, shadow (soft drop shadow), y (centre of the block). lines: [(text, scale)]."""
+    from PIL import ImageFilter
+    im = Image.new("RGBA", (VW, VH), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    fonts, hs = [], []
+    for text, k in lines:
+        size = int(st.get("size", 88) * k)
+        f = ImageFont.truetype(st["font"], size, index=st.get("index", 0))
+        while d.textlength(text, font=f) > VW - 140 and size > 44:  # long words: shrink to fit the frame
+            size -= 4
+            f = ImageFont.truetype(st["font"], size, index=st.get("index", 0))
+        fonts.append(f)
+        hs.append(size * 1.18)
+    yc = y if y is not None else st.get("y", 770)
+    ys, t = [], yc - sum(hs) / 2
+    for h in hs:
+        ys.append(t + h / 2)
+        t += h
+    ew, edge = int(st.get("edge_width", 4)), rgba(st.get("edge", "000000"))
+    if st.get("shadow", True):
+        sh = Image.new("RGBA", (VW, VH), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
+        for (text, _), f, yy in zip(lines, fonts, ys):
+            sd.text((VW / 2 + 4, yy + 6), text, font=f, fill=(0, 0, 0, 170), anchor="mm", stroke_width=ew + 2,
+                    stroke_fill=(0, 0, 0, 170))
+        im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(10)))
+        d = ImageDraw.Draw(im)
+    for (text, _), f, yy in zip(lines, fonts, ys):
+        d.text((VW / 2, yy), text, font=f, fill=rgba(st.get("color", "FFFFFF")), anchor="mm",
+               stroke_width=ew, stroke_fill=edge)
+    im.save(out)
+
+
+def caption_png(text, out, style=None):
+    """Transparent 1080x1920 caption card: Montserrat ExtraBold, white with a black edge, centred at CAPTION_Y.
+    A client `style:` (Dayton: Palatino in the store's colour at 40% down) replaces the Pale Fire look."""
+    if style:
+        return styled_png([(text, 1.0)], out, style)
     im = Image.new("RGBA", (VW, VH), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     f = ImageFont.truetype(str(CAPTION_FONT), CAPTION_SIZE)
@@ -405,7 +483,7 @@ def caption_png(text, out):
     im.save(out)
 
 
-def caption_states(reel, cards, out_dir):
+def caption_states(reel, cards, out_dir, style=None):
     cap_dir = out_dir / f"{reel['id']}_captions"
     cap_dir.mkdir(exist_ok=True)
     for old in cap_dir.glob("*.png"):
@@ -413,7 +491,7 @@ def caption_states(reel, cards, out_dir):
     states = []
     for i, (a, b, txt) in enumerate(cards):
         png = cap_dir / f"cap_{i:03d}.png"
-        caption_png(txt, png)
+        caption_png(txt, png, style)
         fa, fb = fr(a), fr(b)
         if fb > fa:
             states.append((png, fa, fb))
@@ -470,6 +548,18 @@ def title_png(text, out):
     im.save(out)
 
 
+def end_card_states(reel, total, out_dir, style, card):
+    """end_card: {lines: [text or [text, scale]], dur, y}: a static card over the last `dur` seconds (Dayton: market
+    hours, no logo or store info). It sits below the captions (y 1180 by default), so the closing line keeps its card."""
+    if not card:
+        return []
+    lines = [(l, 1.0) if isinstance(l, str) else (l[0], float(l[1])) for l in card["lines"]]
+    png = out_dir / f"{reel['id']}_endcard.png"
+    st = dict(style or {}, **(card.get("style") or {}))
+    styled_png(lines, png, st, card.get("y", 1180))
+    return [(png, max(0, total - fr(float(card.get("dur", 2.5)))), total)]
+
+
 def title_states(reel, segs, out_dir):
     """title_card: {text, until}: the line shows from frame 0 until segment `until` starts."""
     tc = reel.get("title_card")
@@ -501,7 +591,26 @@ def counter_states(reel, segs, total, out_dir):
 
 # ---------- xml ----------
 
+BASIC_MOTION = """<filter><effect><name>Basic Motion</name><effectid>basic</effectid><effectcategory>motion</effectcategory>
+<effecttype>motion</effecttype><mediatype>video</mediatype>
+<parameter authoringApp="PremierePro"><parameterid>scale</parameterid><name>Scale</name><valuemin>0</valuemin><valuemax>1000</valuemax><value>100</value></parameter>
+<parameter authoringApp="PremierePro"><parameterid>rotation</parameterid><name>Rotation</name><valuemin>-8640</valuemin><valuemax>8640</valuemax><value>0</value></parameter>
+<parameter authoringApp="PremierePro"><parameterid>center</parameterid><name>Center</name><value><horiz>0</horiz><vert>0</vert></value></parameter>
+<parameter authoringApp="PremierePro"><parameterid>centerOffset</parameterid><name>Anchor Point</name><value><horiz>0</horiz><vert>0</vert></value></parameter>
+</effect></filter>"""
+AUDIO_LEVELS = """<filter><effect><name>Audio Levels</name><effectid>audiolevels</effectid><effectcategory>audiolevels</effectcategory>
+<effecttype>audiolevels</effecttype><mediatype>audio</mediatype>
+<parameter authoringApp="PremierePro"><parameterid>level</parameterid><name>Level</name><valuemin>0</valuemin><valuemax>3.98109</valuemax><value>1</value></parameter>
+</effect></filter>"""
+
+
 def template_filters(template_xml):
+    """Basic Motion + Audio Levels copied from one of Avery's Premiere exports, or the standard xmeml filters
+    when the plan names none (or the drive holding it is not mounted on this Mac)."""
+    if not template_xml or not Path(template_xml).exists():
+        if template_xml:
+            print(f"  note: {template_xml} not found; using the built-in Basic Motion / Audio Levels filters")
+        return ET.fromstring(BASIC_MOTION), ET.fromstring(AUDIO_LEVELS)
     r = ET.parse(template_xml).getroot()
     bm = al = None
     for f in r.iter("filter"):
@@ -763,7 +872,8 @@ def run(plan_yaml, ids=None, preview=False):
     work = Path(cfg["work"]).expanduser()
     out_dir = work / "cuts"
     out_dir.mkdir(parents=True, exist_ok=True)
-    tpl = template_filters(cfg["template_xml"])
+    tpl = template_filters(cfg.get("template_xml"))
+    clips_dir = shoot / cfg.get("clips", "RAW VIDEO")   # where the camera files sit (Dayton: VIDEO/1_raw)
 
     for reel in cfg["reels"]:
         if ids and reel["id"] not in ids:
@@ -777,7 +887,7 @@ def run(plan_yaml, ids=None, preview=False):
         words = {st: load_words(work, st) for st in stems}
         cams = {}
         for st in stems + sorted({b[0] for s in segs for b in s.get("broll", [])} - set(stems)):
-            p = next((shoot / "RAW VIDEO").glob(f"{st}.*"))
+            p = next(clips_dir.glob(f"{st}.[mM][pP]4"), None) or next(clips_dir.glob(f"{st}.*"))
             cams[st] = (str(p), media.summarize(p))
 
         def geom(clip):
@@ -800,7 +910,10 @@ def run(plan_yaml, ids=None, preview=False):
             # broll: [[clip, source s, at s into this segment, dur s]] cutaways over this segment's audio
             s["broll_items"] = [dict(clip=c, src=float(t), at=float(at), dur=float(d), rot=geom(c)[0], fit=geom(c)[1])
                                 for c, t, at, d in s.get("broll", [])]
-        music_path = shoot / "music" / reel["music"]
+        # music_dir: a folder of tracks outside the shoot (Dayton: Oz's Epidemic downloads on the 2026-27 drive);
+        # beats come from `palefire beats` run on that folder into <work>/music
+        mdir = Path(cfg["music_dir"]).expanduser() if cfg.get("music_dir") else shoot / "music"
+        music_path = mdir / reel["music"]
         beats_path = work / "music" / (Path(reel["music"]).stem + ".beats.json")
         if not music_path.exists():  # not in the shoot folder: take it from the shared library (palefire music)
             from .music import lookup
@@ -835,8 +948,15 @@ def run(plan_yaml, ids=None, preview=False):
         counter = counter_states(reel, segs, total, out_dir)
         title = title_states(reel, segs, out_dir)
         keys = level_keys(segs, cfg["music_db"])
-        cards = captions(segs, words, cfg.get("fix"))
-        caps = caption_states(reel, cards, out_dir)
+        style = cfg.get("style") or {}
+        cap_style = None
+        if style.get("caption"):  # per reel: caption_color (store colour) and caption: {y, size, ...} overrides
+            cap_style = dict(style["caption"], **(reel.get("caption") or {}))
+            if reel.get("caption_color"):
+                cap_style["color"] = reel["caption_color"]
+        cards = captions(segs, words, cfg.get("fix"), cap_style)
+        end = end_card_states(reel, total, out_dir, cap_style, reel.get("end_card", style.get("end_card")))
+        caps = caption_states(reel, cards, out_dir, cap_style) + end
         xml = build_xml(reel, segs, total, cams, music_path, music_info, music_at, keys, tpl, counter, title, caps)
         ET.fromstring(xml.split("\n", 2)[2])
         (out_dir / f"{reel['id']}.xml").write_text(xml)

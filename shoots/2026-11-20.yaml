@@ -1,0 +1,145 @@
+# Dayton Market media day, Nov 20 2026. Built by `palefire cut shoots/2026-11-20.yaml [ids] --preview`.
+# v1 (Claude, 2026-11-30), for Oz to review. Dayton style, not Pale Fire: Palatino Bold captions in each store's
+# colour at 40% down, 1 to 5 words (about 15 characters), market holiday hours on the last seconds, -14 LUFS.
+# Redbanks (C0032) is not here: Oz already finished it (EDITED/VIDZ/REDBANKS HOLIDAY MEATS & GIVEAWAY.mp4).
+#
+# Footage: Sony, S-Log3, 1080p at 119.88 fps, shot vertical with no rotation tag. Talking shots play at normal speed.
+# B-roll windows skip the first and last second of every clip (Oz: shake from pressing record).
+# Segments: [clip stem, a, b, kind, (scale % or {broll, start, end, ...})]. kinds: talk, punch (115%), action, react, end.
+# broll: [clip, source s, at s into the segment, dur s] = picture over the segment's own audio.
+
+shoot: "/Volumes/2026-27/R3/DAYTON MARKET/11.NOV/11.20 MEDIA DAY/VIDEO"
+clips: 1_raw
+work: ~/r3-work/dayton/2026-11-20
+rotate: -90
+lut: luts/sony/1_SGamut3CineSLog3_To_LC-709.cube      # LUT #1 suits this shoot; #2 crushed the store whites
+finish: "eq=brightness=0.015:saturation=1.06,colorbalance=rs=0.025:gs=0.005:bs=-0.03,curves=all='0/0 0.25/0.23 0.75/0.77 1/1'"
+# No Premiere export to copy filters from on this Mac: cut uses its built-in Basic Motion / Audio Levels.
+# Oz's own Epidemic downloads. Beats: palefire/beats_worker.py on ~/r3-work/dayton/2026-11-20/music_src (symlinks).
+music_dir: "/Volumes/2026-27/!ASSETS/EPIDEMIC SOUND/Epidemic Sound/Music"
+music_db: {talk: -20, punch: -20, action: -8, react: -8, end: -20}
+snap_window: 0.30
+
+style:
+  caption:
+    font: /System/Library/Fonts/Palatino.ttc
+    index: 2              # Palatino Bold
+    size: 88
+    color: "#FFFFFF"      # each reel sets its store colour
+    edge: "#1A1A1A"
+    edge_width: 4
+    shadow: true
+    y: 770                # 40% down, under the face
+    max_chars: 15
+    max_words: 5
+  end_card:               # Oz: market hours only, no logo or store info. Holiday hours run until 2026-12-25.
+    lines: [[Holiday hours, 0.62], Tuesday–Saturday, 9am–6pm]
+    dur: 2.6
+
+# Phrase fixes. A fixed phrase becomes one caption token, so store and product names never split across cards.
+fix:
+  tic tac toys: Tic Tac Toys
+  specs: Speks
+  handson dad: hands-on dad
+  builder dad: builder dad
+  nostalgic dad: nostalgic dad
+  world's smallest toys: world's smallest toys
+  world's smallest pacman: World's smallest Pac-Man
+  star wars: Star Wars
+  metal earth: Metal Earth
+  model kits: model kits
+  sweet molly capes: Sweet Molly Kate's
+  molly capes: Molly Kate's
+  pecan bars: pecan bars
+  pecan pie: pecan pie
+  gingerbread cookies: gingerbread cookies
+  cranberry orange: cranberry orange
+  shortbread cookies: shortbread cookies
+  new obsession: new obsession
+  freeze dried: freeze-dried
+  cheesecake bites: cheesecake bites
+  new flavors: new flavors
+  whiskey valley jerky shop: Whiskey Valley Jerky Shop
+  dayton market: Dayton Market
+  stocking stuffers: stocking stuffers
+  sample sizes: sample sizes
+  large stocking: large stockings
+  bigger bags: bigger bags
+  fourlegged friends: four-legged friends
+  all natural: All natural
+  100% beef: 100% beef
+
+reels:
+  # ---------------------------------------------------------------- Tic Tac Toys
+  - id: TTT_1120_dad_gifts
+    title: TTT DAD GIFT GUIDE
+    caption_color: "#E0B388"        # tan with a dark edge, as on Oz's TTT TURKEYS card
+    music: ES_137947_Chemistry! (Instrumental Version).mp3   # upbeat pop, 115 BPM, steady grid
+    music_at: 22.8                   # into the track's body, past the intro drop
+    segments:
+      - [C0004,  1.36,  9.72, talk,    # We make gift giving for dad super easy at Tic Tac Toys. Follow me as we fill this basket with gifts for dads of all kinds.
+         {broll: [[C0006, 2.5, 5.4, 2.2]]}]          #   her picking gifts off the shelf on "fill this basket"
+      - [C0004, 21.44, 25.04, talk,    # For the hands-on dad. Speks are a great choice.
+         {broll: [[C0018, 1.0, 2.1, 2.2]]}]          #   Speks squishy balls
+      - [C0004, 25.97, 29.62, talk,    # They're magnetic or squishy sensory toys.
+         {broll: [[C0019, 1.0, 0.0, 1.8], [C0017, 1.2, 1.8, 2.3]]}]   #   magnetic Speks, then the squishy set
+      - [C0005,  8.16, 12.77, talk,    # For the builder dad, this section is your sweet spot.
+         {broll: [[C0016, 1.0, 0.0, 2.5],            #   wooden airplane kit while she walks in (face too small to read)
+                  [C0015, 1.0, 2.5, 0.9],            #   airplane box; back to her facing camera for "your sweet spot"
+                  [C0014, 2.0, 4.7, 1.0]]}]          #   kit box as she turns to the shelf (runs on into the next line)
+      - [C0005, 13.28, 20.28, talk,    # We have awesome kits that they can put together, wooden kits that become a 3D working model.
+         {broll: [[C0014, 2.9, 0.0, 3.3]]}]          #   same kit shot, continuous, while she grabs one; back on her holding the wooden kit
+      - [C0007,  1.92,  7.81, talk,    # And for the nostalgic dad, we have world's smallest toys.
+         {broll: [[C0021, 1.0, 4.2, 2.4]]}]          #   world's smallest Wooly Willy
+      - [C0007, 19.84, 22.38, talk,    # World's smallest Pac-Man for the nostalgic dad.
+         {broll: [[C0023, 1.0, 0.0, 1.8]]}]
+      - [C0009, 12.08, 18.36, talk,    # We have all sorts of Star Wars themed model kits for dads who are a big fan. Metal Earth.
+         {broll: [[C0013, 1.0, 0.0, 2.8], [C0012, 2.0, 5.4, 1.7]]}]   # opens on Metal Earth: she is still turning round
+      - [C0009, 31.22, 35.14, end]     # Come get your dad's gift here at Tic Tac Toys for Christmas.
+
+  # ---------------------------------------------------------------- Sweet Molly Kate's
+  - id: SMK_1120_new_flavors
+    title: SMK NEW FLAVORS
+    caption_color: "#F4A9C4"        # Sweet Molly Kate's pink (OZ_EDITING_WORKFLOW: pink for SMK)
+    caption: {y: 900}                # she sits high in frame: 40% lands on her chin, so the cards go just under it
+    music: ES_284815_Bucket List (Instrumental Version) - SCENE.mp3   # upbeat, 88 BPM, very steady
+    music_at: 12.9
+    segments:
+      - [C0026,  2.96,  4.62, talk]    # Hi everybody. We're here at
+      - [C0026,  6.32,  9.26, punch]   # Sweet Molly Kate's, and we've got some new flavors here.  (jump past "Molly Capes today")
+      - [C0026,  9.44, 13.82, talk,    # We have some pecan bars that are almost like the pecan pie,
+         {broll: [[C0030, 1.0, 0.6, 2.6]]}]
+      - [C0026, 16.08, 18.14, punch]   # So they're quite delicious though.
+      - [C0026, 20.00, 22.89, talk,    # We have some gingerbread cookies too for the holidays.
+         {broll: [[C0029, 1.0, 0.6, 2.6]]}]
+      - [C0026, 29.03, 32.93, talk,    # Also we have some cranberry orange shortbread cookies.
+         {broll: [[C0027, 1.2, 1.4, 2.8]]}]
+      - [C0026, 33.11, 40.31, punch,   # We had one lady that came in here bought one package of these. She came back the next day because she said they're her new obsession.
+         {broll: [[C0028, 1.0, 2.0, 1.8]]}]
+      - [C0026, 43.91, 48.51, talk]    # And we have some freeze-dried treats that are cheesecake bites.  (C0031, the bites b-roll, is out of focus: stay on her)
+      - [C0026, 54.80, 58.30, end]     # So these are some new flavors. Come down and try them out.
+
+  # ---------------------------------------------------------------- Whiskey Valley Jerky
+  - id: WVJ_1120_stocking_stuffers
+    title: WVJ STOCKING STUFFERS
+    caption_color: "#E9B35A"        # whiskey amber (no WVJ caption colour on record yet: CHECK with Oz)
+    music: ES_284500_Whiskey on My Own (Instrumental Version) - Wildflowers.mp3   # country, 79 BPM
+    music_at: 51.6
+    segments:
+      - [C0033,  6.72,  9.02, talk,    # We have the best stocking stuffers you can get.   (hook)
+         {end: 9.45}]                                #   she looks off camera after "get"; room noise kept the shot running
+      - [C0033, 23.84, 29.08, talk,    # We've got sample sizes or for those extra large stockings, we have the bigger bags.
+         {broll: [[C0037, 1.0, 2.2, 2.0], [C0038, 1.0, 4.2, 2.0]]}]   # on her with the sample packs, then the big
+                                                     #   WVJ bags as she reaches for one (C0035 is Penny's Pride dog treats: wrong product)
+      - [C0033,  3.52,  6.54, end]     # Come on down to the Whiskey Valley Jerky Shop in the Dayton Market.
+
+  - id: WVJ_1120_dog_treats
+    title: WVJ DOG TREATS
+    caption_color: "#E9B35A"
+    music: ES_253816_The High Lonesome - Roots and Recognition.mp3   # country, 120 BPM
+    music_at: 0.8
+    segments:
+      - [C0034, 28.25, 32.31, talk]    # I don't know if you knew, but we've got treats for your four-legged friends too.
+      - [C0034, 33.93, 36.97, talk,    # All natural, 100% beef with no additives.
+         {broll: [[C0036, 1.0, 0.2, 2.8]]}]     #   Penny's Pride dog jerky treats
+      - [C0034, 37.29, 41.81, end]     # Come on down to the Whiskey Valley Jerky Shop in the Dayton Market to get your treats today.

@@ -303,7 +303,7 @@ def run(folder, work=None, sheet=True):
     first = min((c["created"] for c in clips if c["created"]), default=None)
 
     shoot = {
-        "client": "Pale Fire Brewing",
+        "client": "TODO",
         "shoot": folder.name,
         "date": first[:10] if first else None,
         "folder": str(folder),

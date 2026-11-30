@@ -177,6 +177,15 @@ In Oz's words:
   | Zola's | a little slower |
   | Others | by mood: country or pop, slower with percussion for product montages |
 
+- **Building Dayton reels with `palefire cut`** (first done on `shoots/2026-11-20.yaml`; copy it for the next media day):
+  - `style.caption` sets Palatino Bold (`index: 2`), size, edge, soft shadow, `y: 770` (40%), `max_chars: 15`, `max_words: 5`. Without a `style:` block, `cut` falls back to Pale Fire's Montserrat look.
+  - Per reel: `caption_color` (store color) and `caption: {y: ...}` when 40% lands on the speaker's face.
+  - `style.end_card` puts the hours over the last 2.6 s, below the captions (y 1180).
+  - Store caption colors used so far (Claude's picks, check with Oz): TTT tan `#E0B388` with a dark edge (from Oz's TTT TURKEYS), SMK pink `#F4A9C4`, WVJ whiskey amber `#E9B35A`.
+  - Media-day camera: Sony, S-Log3, 1080p at 119.88 fps, shot vertical with no rotation tag (`rotate: -90`), files in `VIDEO/1_raw` (`clips: 1_raw`). LUT #1 graded the Nov 20 shoot best.
+  - Music: `music_dir:` points at Oz's Epidemic downloads, `/Volumes/2026-27/!ASSETS/EPIDEMIC SOUND/Epidemic Sound/Music`. Get beats by symlinking the picks into `<work>/music_src` and running `python3.15 palefire/beats_worker.py <ffmpeg> <work>/music_src <work>/music`.
+  - Every b-roll clip from that shoot needs checking for focus: C0031 (cheesecake bites) is soft all the way through.
+
 ### Pale Fire
 
 - **Caption font:** Montserrat, which is what `palefire cut` already uses. (Oz first said Roca from Adobe Fonts, then decided to keep Montserrat.)
