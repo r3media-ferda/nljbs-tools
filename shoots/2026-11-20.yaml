@@ -1,4 +1,5 @@
 # Dayton Market media day, Nov 20 2026. Built by `palefire cut shoots/2026-11-20.yaml [ids] --preview`.
+# FINAL (2026-11-30): Oz approved v2; masters in VIDEO/3_FINALS (md5-verified), _SOCIAL copies in ~/r3-work/social.
 # v2 (Claude, 2026-11-30, Oz's notes): b-roll in slow motion at 40% (120 fps source), dark clips brightened,
 # TTT captions off her face and off the products, SMK open without the run of hard cuts and the "uh" after "holidays"
 # out, no shot within 1 s of either end of a clip, tails stop before the camera operator talks.
@@ -89,6 +90,7 @@ fix:
 reels:
   # ---------------------------------------------------------------- Tic Tac Toys
   - id: TTT_1120_dad_gifts
+    final: "VIDEO/3_FINALS/TTT DAD GIFT GUIDE.mp4"      # v2 preview approved by Oz 2026-11-30; upload copy ~/r3-work/social/TTT DAD GIFT GUIDE_SOCIAL.mp4
     title: TTT DAD GIFT GUIDE
     caption_color: "#E0B388"        # tan with a dark edge, as on Oz's TTT TURKEYS card
     caption: {y: 960, y_broll: 440}  # Oz: 40% sat on her face and on the products. 50% while she talks (her chest),
@@ -119,6 +121,7 @@ reels:
 
   # ---------------------------------------------------------------- Sweet Molly Kate's
   - id: SMK_1120_new_flavors
+    final: "VIDEO/3_FINALS/SMK NEW FLAVORS.mp4"      # v2 preview approved by Oz 2026-11-30; upload copy ~/r3-work/social/SMK NEW FLAVORS_SOCIAL.mp4
     title: SMK NEW FLAVORS
     caption_color: "#F4A9C4"        # Sweet Molly Kate's pink (OZ_EDITING_WORKFLOW: pink for SMK)
     caption: {y: 900}                # she sits high in frame: 40% lands on her chin, so the cards go just under it
@@ -144,6 +147,7 @@ reels:
 
   # ---------------------------------------------------------------- Whiskey Valley Jerky
   - id: WVJ_1120_stocking_stuffers
+    final: "VIDEO/3_FINALS/WVJ STOCKING STUFFERS.mp4"      # v2 preview approved by Oz 2026-11-30; upload copy ~/r3-work/social/WVJ STOCKING STUFFERS_SOCIAL.mp4
     title: WVJ STOCKING STUFFERS
     caption_color: "#E9B35A"        # whiskey amber (no WVJ caption colour on record yet: CHECK with Oz)
     music: ES_284500_Whiskey on My Own (Instrumental Version) - Wildflowers.mp3   # country, 79 BPM
@@ -157,6 +161,7 @@ reels:
       - [C0033,  3.52,  6.54, end]     # Come on down to the Whiskey Valley Jerky Shop in the Dayton Market.
 
   - id: WVJ_1120_dog_treats
+    final: "VIDEO/3_FINALS/WVJ DOG TREATS.mp4"      # v2 preview approved by Oz 2026-11-30; upload copy ~/r3-work/social/WVJ DOG TREATS_SOCIAL.mp4
     title: WVJ DOG TREATS
     caption_color: "#E9B35A"
     music: ES_253816_The High Lonesome - Roots and Recognition.mp3   # country, 120 BPM
@@ -169,6 +174,7 @@ reels:
 
   # ---------------------------------------------------------------- Redbanks
   - id: RB_1120_holiday_meats
+    final: "VIDEO/3_FINALS/REDBANKS HOLIDAY MEATS.mp4"      # v2 preview approved by Oz 2026-11-30; upload copy ~/r3-work/social/REDBANKS HOLIDAY MEATS_SOCIAL.mp4
     title: REDBANKS HOLIDAY MEATS & GIVEAWAY
     caption_color: "#A3162E"        # Redbanks maroon, from Oz's giveaway card
     caption: {edge: "#FFFFFF", y: 1000, y_broll: 750}   # white edge reads on the dark kitchen; his face sits at 35-45%;

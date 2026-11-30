@@ -69,7 +69,7 @@ def export(src, dst):
     video = dst.with_name(dst.stem + ".video.mp4")
     subprocess.run([media.FFMPEG, "-v", "error", "-y", "-i", str(src), "-an",
                     "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-preset", "slow",
-                    "-crf", "18", "-maxrate", "12M", "-bufsize", "24M", "-flags", "+cgop", "-g", "60",
+                    "-crf", "18", "-maxrate", "12M", "-bufsize", "12M", "-flags", "+cgop", "-g", "60",
                     "-r", "30000/1001",
                     # Canon MP4s are full range (yuvj420p, pc) and the renders keep it; platforms expect limited (tv)
                     # BT.709, so convert the levels and tag them rather than trust players to read the range flag
