@@ -70,6 +70,8 @@ def load_words(work, stem):
 
 MIN_SHOT = 12        # frames (0.4 s): no picture, main or b-roll, may be shorter; anything less reads as a flash
 VOICE_DROP = 14.0    # dB under the word's peak that counts as the voice having stopped
+VOICE_TAIL = 0.6     # s past the ASR's word end that voice_end may extend a last word
+CLIP_EDGE = 1.0      # s at each end of every camera file never used: shake from pressing record (Oz)
 SHARP_MIN = 40.0     # median Laplacian variance at 270x480: under this a chosen shot is soft or out of focus
 BLUR_DIP = 0.5       # a frame under half the sharpness its shot reaches (75th percentile nearby) is motion blur
 BLUR_ABS = 130.0     # ...and under this absolute sharpness (every blurred frame Avery flagged measured 11-121)
@@ -78,12 +80,13 @@ BLUR_ABS = 130.0     # ...and under this absolute sharpness (every blurred frame
 def voice_end(lv, t0, t1, limit):
     """Where a word really stops. The ASR gives each word a start but only an estimated end, and a shouted
     "Singooo!" runs well past it. Walk the 150-3500 Hz level forward until it falls VOICE_DROP under the word's
-    peak, capped at the next word (limit) and 1.5 s past the estimate. lv: band levels in dB per 10 ms hop."""
+    peak, capped at the next word (limit) and VOICE_TAIL past the estimate (further than that is room noise or
+    the camera operator talking, Oz 2026-11-30). lv: band levels in dB per 10 ms hop."""
     i0, i1 = int(t0 * 100), max(int(t0 * 100) + 1, int(t1 * 100))
     if i0 >= len(lv):
         return t1
     ref = float(np.max(lv[i0:min(i1 + 5, len(lv))]))
-    i, stop = i1, min(len(lv), int(min(limit, t1 + 1.5) * 100))
+    i, stop = i1, min(len(lv), int(min(limit, t1 + VOICE_TAIL) * 100))
     while i < stop and lv[i] > ref - VOICE_DROP:
         i += 1
     return max(t1, min(i * 0.01 + 0.05, limit))
@@ -103,6 +106,8 @@ def resolve(s, ws, dur, lv=None):
     # GAP from neighbouring words, but never past our own first/last word when speakers run words together
     prev_end = min(ws[i0 - 1]["t1"] + GAP, ws[i0]["t0"]) if i0 > 0 else 0.0
     next_start = max(ws[i1 + 1]["t0"] - GAP, ws[i1]["t1"]) if i1 + 1 < len(ws) else dur
+    prev_end = max(prev_end, min(CLIP_EDGE, ws[i0]["t0"]))         # stay off the shaky first second
+    next_start = min(next_start, max(dur - CLIP_EDGE, ws[i1]["t1"]))  # and the last one
     if "end" in s:  # hard out point, for a next word the ASR timed late (heard onset, not transcript)
         next_start = min(next_start, float(s["end"]))
     if "start" in s:  # hard in point, e.g. past blurred frames where the camera was still moving
@@ -204,7 +209,8 @@ def broll_frames(segs):
             out[0][0] = 0
         if out and s["len"] - out[-1][1] < MIN_SHOT:
             out[-1][1] = s["len"]
-        s["broll_frames"] = [dict(b, a=a, e=e, src=max(0.0, b["src"] - (fr(b["at"]) - a) / FPS)) for a, e, b in out]
+        s["broll_frames"] = [dict(b, a=a, e=e, src=max(0.0, b["src"] - (fr(b["at"]) - a) / FPS * b.get("speed", 1.0)))
+                             for a, e, b in out]
 
 
 def picture(segs):
@@ -301,7 +307,7 @@ def checks(segs, cams):
                         f"end of \"{s['last']['w']}\"")
         # picture choices (action, react, b-roll) must be sharp: no soft shots, no motion-blurred frames
         windows = [(s["clip"], s["inp"], s["len"] / FPS, s.get("rot", 0), s["start"])] if s["first"] is None else []
-        windows += [(w["clip"], w["src"], (w["e"] - w["a"]) / FPS, w["rot"], s["start"] + w["a"])
+        windows += [(w["clip"], w["src"], (w["e"] - w["a"]) / FPS * w.get("speed", 1.0), w["rot"], s["start"] + w["a"])
                     for w in s.get("broll_frames", [])]
         for clip, t, dur, rot, at in windows:
             sh = sharpness(cams[clip][0], t, dur, rot)
@@ -483,7 +489,15 @@ def caption_png(text, out, style=None):
     im.save(out)
 
 
-def caption_states(reel, cards, out_dir, style=None):
+def broll_share(segs, fa, fb):
+    """Fraction of frames [fa, fb) where a b-roll cutaway is on screen."""
+    on = sum(max(0, min(fb, st + n) - max(fa, st)) for lab, st, n in picture(segs) if lab.endswith("(b-roll)"))
+    return on / max(1, fb - fa)
+
+
+def caption_states(reel, cards, out_dir, style=None, segs=None):
+    """y_broll in the style: cards that sit mostly over b-roll go there instead (Oz: keep them off the face in
+    talking shots and off the product in cutaways, so placement moves shot to shot)."""
     cap_dir = out_dir / f"{reel['id']}_captions"
     cap_dir.mkdir(exist_ok=True)
     for old in cap_dir.glob("*.png"):
@@ -491,8 +505,11 @@ def caption_states(reel, cards, out_dir, style=None):
     states = []
     for i, (a, b, txt) in enumerate(cards):
         png = cap_dir / f"cap_{i:03d}.png"
-        caption_png(txt, png, style)
         fa, fb = fr(a), fr(b)
+        st = style
+        if style and style.get("y_broll") is not None and segs and broll_share(segs, fa, fb) > 0.5:
+            st = dict(style, y=style["y_broll"])
+        caption_png(txt, png, st)
         if fb > fa:
             states.append((png, fa, fb))
     return states
@@ -624,6 +641,17 @@ def template_filters(template_xml):
     return bm, al
 
 
+def time_remap(speed):
+    """Constant-speed Time Remap filter, as Premiere writes it for a clip at speed x 100 %."""
+    return ET.fromstring(f"""<filter><effect><name>Time Remap</name><effectid>timeremap</effectid>
+<effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>
+<parameter authoringApp="PremierePro"><parameterid>variablespeed</parameterid><name>variablespeed</name><valuemin>0</valuemin><valuemax>1</valuemax><value>0</value></parameter>
+<parameter authoringApp="PremierePro"><parameterid>speed</parameterid><name>speed</name><valuemin>-100000</valuemin><valuemax>100000</valuemax><value>{speed * 100:.4f}</value></parameter>
+<parameter authoringApp="PremierePro"><parameterid>reverse</parameterid><name>reverse</name><value>FALSE</value></parameter>
+<parameter authoringApp="PremierePro"><parameterid>frameblending</parameterid><name>frameblending</name><value>FALSE</value></parameter>
+</effect></filter>""")
+
+
 def bm_filter(tpl, scale, rotation=0):
     f = copy.deepcopy(tpl)
     for p in f.iter("parameter"):
@@ -751,8 +779,13 @@ def build_xml(reel, segs, total, cams, music_path, music_info, music_at, levels,
     for i, s in enumerate(segs):
         for j, b in enumerate(s.get("broll_frames", [])):
             bpath, binfo = cams[b["clip"]]
-            bl.append(clip(f"b-{i}-{j}", b["clip"], bpath, binfo, s["start"] + b["a"], b["e"] - b["a"], fr(b["src"]),
-                           "video", filt=bm_filter(bm_t, 100.0 * b["fit"], b["rot"])))
+            c = clip(f"b-{i}-{j}", b["clip"], bpath, binfo, s["start"] + b["a"], b["e"] - b["a"], fr(b["src"]),
+                     "video", filt=bm_filter(bm_t, 100.0 * b["fit"], b["rot"]))
+            sp = b.get("speed", 1.0)
+            if sp != 1.0:  # slow motion: source in/out span length x speed, plus Premiere's Time Remap filter
+                c.find("out").text = str(fr(b["src"]) + int(round((b["e"] - b["a"]) * sp)))
+                c.append(time_remap(sp))
+            bl.append(c)
     if bl:
         track(vid, bl)
     if counter:
@@ -796,17 +829,60 @@ def level_keys(segs, music_db):
 
 # ---------- preview ----------
 
+def look_chain(cfg, clip):
+    """LUT + finish (+ exposure lift) for one clip. clip_lut maps a clip stem to its own cube, or to none (not Log
+    footage). clip_gamma (filled by auto_exposure, or set by hand) lifts a dark clip's mid-tones."""
+    name = (cfg.get("clip_lut") or {}).get(clip, cfg.get("lut"))
+    g = (cfg.get("clip_gamma") or {}).get(clip)
+    lift = f",eq=gamma={g:.3f}" if g and abs(g - 1) > 0.01 else ""
+    if not name or str(name).lower() == "none":
+        return (cfg.get("finish") or "null") + lift
+    lut = Path(name).expanduser()
+    if not lut.is_absolute():  # plans name repo cubes as luts/<name>.cube
+        lut = Path(__file__).resolve().parents[1] / lut
+    return f"lut3d=file='{lut}':interp=tetrahedral,{cfg.get('finish') or 'null'}{lift}"
+
+
+def graded_luma(cfg, path, clip, t, dur, rot):
+    """Mean luma (0-1) of the graded shot, from 4 frames across [t, t + dur]."""
+    vals = []
+    for k in range(4):
+        raw = subprocess.run([media.FFMPEG, "-v", "error", "-ss", f"{t + dur * (k + 0.5) / 4:.3f}", "-i", path,
+                              "-frames:v", "1", "-vf", f"{look_chain(dict(cfg, clip_gamma={}), clip)},{TURN[rot]},"
+                              "scale=135:240,format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+        if raw:
+            vals.append(np.frombuffer(raw, np.uint8).mean() / 255)
+    return float(np.mean(vals)) if vals else 0.5
+
+
+def auto_exposure(cfg, segs, cams):
+    """auto_exposure: {target, max_gamma}: brighten any clip whose graded picture averages under target (Oz: brighten
+    dark clips). Hand-set clip_gamma wins. Only lifts, never darkens. Returns {clip: (luma, gamma)}."""
+    ae = cfg.get("auto_exposure")
+    if not ae:
+        return {}
+    target, gmax = float(ae.get("target", 0.45)), float(ae.get("max_gamma", 1.6))
+    shots = {}
+    for s in segs:
+        shots.setdefault(s["clip"], (s["inp"], (s["out"] - s["inp"]), s.get("rot", 0)))
+        for b in s.get("broll_items", []):
+            shots.setdefault(b["clip"], (b["src"], b["dur"] * b.get("speed", 1.0), b["rot"]))
+    gam = dict(cfg.get("clip_gamma") or {})
+    report = {}
+    for clip, (t, dur, rot) in shots.items():
+        if clip in gam:
+            continue
+        y = graded_luma(cfg, cams[clip][0], clip, t, dur, rot)
+        g = min(gmax, np.log(y) / np.log(target)) if y < target else 1.0
+        if g > 1.01:
+            gam[clip] = round(float(g), 3)
+            report[clip] = (y, gam[clip])
+    cfg["clip_gamma"] = gam
+    return report
+
 def render_preview(segs, cams, music_path, music_at, keys, total, cfg, counter, out_mp4, tmp):
     tmp.mkdir(parents=True, exist_ok=True)
-    def look_for(clip):
-        """LUT + finish for one clip. clip_lut maps a clip stem to its own cube, or to none (not Log footage)."""
-        name = (cfg.get("clip_lut") or {}).get(clip, cfg.get("lut"))
-        if not name or str(name).lower() == "none":
-            return cfg.get("finish") or "null"
-        lut = Path(name).expanduser()
-        if not lut.is_absolute():  # plans name repo cubes as luts/<name>.cube
-            lut = Path(__file__).resolve().parents[1] / lut
-        return f"lut3d=file='{lut}':interp=tetrahedral,{cfg.get('finish') or 'null'}"
+    look_for = lambda clip: look_chain(cfg, clip)
 
     turn = {0: "null", -90: "transpose=2", 90: "transpose=1", 180: "hflip,vflip"}
     parts = []
@@ -823,9 +899,9 @@ def render_preview(segs, cams, music_path, music_at, keys, total, cfg, counter, 
         part = tmp / f"seg{i:02d}.mov"
         ins, fc, last = ["-ss", f"{s['in_f'] / FPS:.4f}", "-i", path], f"[0:v]{vf}[v0];[0:a]{af}[a]", "v0"
         for k, b in enumerate(s.get("broll_frames", []), 1):  # cutaway: b-roll picture over this segment's audio
-            at, dur = b["a"] / FPS, (b["e"] - b["a"]) / FPS
-            ins += ["-ss", f"{b['src']:.4f}", "-t", f"{dur + 0.1:.4f}", "-i", cams[b["clip"]][0]]
-            fc += (f";[{k}:v]setpts=PTS-STARTPTS,{look_for(b['clip'])},{turn[b['rot']]},scale={VW}:{VH},"
+            at, dur, sp = b["a"] / FPS, (b["e"] - b["a"]) / FPS, b.get("speed", 1.0)
+            ins += ["-ss", f"{b['src']:.4f}", "-t", f"{dur * sp + 0.1:.4f}", "-i", cams[b["clip"]][0]]
+            fc += (f";[{k}:v]setpts=(PTS-STARTPTS)/{sp:.4f},{look_for(b['clip'])},{turn[b['rot']]},scale={VW}:{VH},"
                    f"crop={VW}:{VH},setsar=1,fps=30000/1001,format=yuv420p,setpts=PTS+{at:.4f}/TB[b{k}];"
                    f"[{last}][b{k}]overlay=eof_action=pass:enable='gte(n,{b['a']})*lt(n,{b['e']})'[v{k}]")
             last = f"v{k}"
@@ -887,14 +963,17 @@ def run(plan_yaml, ids=None, preview=False):
         words = {st: load_words(work, st) for st in stems}
         cams = {}
         for st in stems + sorted({b[0] for s in segs for b in s.get("broll", [])} - set(stems)):
-            p = next(clips_dir.glob(f"{st}.[mM][pP]4"), None) or next(clips_dir.glob(f"{st}.*"))
+            extra = (cfg.get("media") or {}).get(st)  # media: {name: path} for files outside the shoot (a Canva card)
+            p = Path(extra).expanduser() if extra else \
+                next(clips_dir.glob(f"{st}.[mM][pP]4"), None) or next(clips_dir.glob(f"{st}.*"))
             cams[st] = (str(p), media.summarize(p))
 
         def geom(clip):
             """rotate: Premiere degrees for footage shot vertical without a rotation tag (-90 = counter-clockwise).
             fit scales Basic Motion so the rotated frame fills 1080x1920 (1.0 for 1080p, 0.5 for 4K)."""
-            rot = int(cfg.get("rotate", 0))
-            if not rot:
+            per = cfg.get("clip_rotate") or {}   # clip_rotate: {name: 0} for files already vertical (graphics)
+            rot = int(per.get(clip, cfg.get("rotate", 0)))
+            if not rot and clip not in per:
                 return 0, 1.0
             v = cams[clip][1]["video"]
             return rot, VH / (v["width"] if rot in (90, -90) else v["height"])
@@ -908,8 +987,10 @@ def run(plan_yaml, ids=None, preview=False):
             if cfg.get("rotate"):
                 s["rot"], s["fit"] = geom(s["clip"])
             # broll: [[clip, source s, at s into this segment, dur s]] cutaways over this segment's audio
-            s["broll_items"] = [dict(clip=c, src=float(t), at=float(at), dur=float(d), rot=geom(c)[0], fit=geom(c)[1])
-                                for c, t, at, d in s.get("broll", [])]
+            # optional 5th value: speed (0.4 = 40 %); default broll_speed. 120 fps b-roll stays smooth down to 25 %.
+            s["broll_items"] = [dict(clip=b[0], src=float(b[1]), at=float(b[2]), dur=float(b[3]), rot=geom(b[0])[0],
+                                     fit=geom(b[0])[1], speed=float(b[4]) if len(b) > 4 else float(cfg.get("broll_speed", 1.0)))
+                                for b in s.get("broll", [])]
         # music_dir: a folder of tracks outside the shoot (Dayton: Oz's Epidemic downloads on the 2026-27 drive);
         # beats come from `palefire beats` run on that folder into <work>/music
         mdir = Path(cfg["music_dir"]).expanduser() if cfg.get("music_dir") else shoot / "music"
@@ -939,6 +1020,9 @@ def run(plan_yaml, ids=None, preview=False):
         if music_at < 0:
             raise SystemExit(f"{reel['id']}: reel runs longer before the payoff than the track before its break")
         broll_frames(segs)
+        lifted = auto_exposure(cfg, segs, cams)
+        if lifted:
+            print("  brightened: " + ", ".join(f"{c} ({y:.2f} -> gamma {g})" for c, (y, g) in sorted(lifted.items())))
         fail, warn = checks(segs, cams)
         for line in warn:
             print(f"  CHECK  {line}")
@@ -956,7 +1040,7 @@ def run(plan_yaml, ids=None, preview=False):
                 cap_style["color"] = reel["caption_color"]
         cards = captions(segs, words, cfg.get("fix"), cap_style)
         end = end_card_states(reel, total, out_dir, cap_style, reel.get("end_card", style.get("end_card")))
-        caps = caption_states(reel, cards, out_dir, cap_style) + end
+        caps = caption_states(reel, cards, out_dir, cap_style, segs) + end
         xml = build_xml(reel, segs, total, cams, music_path, music_info, music_at, keys, tpl, counter, title, caps)
         ET.fromstring(xml.split("\n", 2)[2])
         (out_dir / f"{reel['id']}.xml").write_text(xml)

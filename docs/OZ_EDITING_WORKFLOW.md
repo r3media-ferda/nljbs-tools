@@ -135,6 +135,7 @@ Rules for Claude:
 
 - **Font:** per client (see Per client): Palatino for Dayton Market, Montserrat for Pale Fire; otherwise Avery's fonts in `R3_SHORT_FORM_STYLE.md`. Color follows the store's branding (see Color and look).
 - **Placement:** about 40% down the frame (y ≈ 770 of 1920), below the speaker's face. If a face or the product sits there, nudge the card down rather than covering it, and stay inside the Reels safe zone (y 270 to 1250, clear of the right-side buttons). This replaces Avery's 60% for Oz's reels.
+  - Oz's notes on the Nov 20 TTT reel (2026-11-30): at 40% the cards sat on her face and on the products in the b-roll. He asked for 50% or 25-30%. Where one height can't clear both, place them per shot: `caption: {y: 960, y_broll: 440}` puts cards at 50% while she talks and at 23% over b-roll.
 - **Source:** Premiere auto-captions, then fix by hand. Claude starts from the ASR words and fixes spelling of store names, products and people the same way.
 - **Card length:** about 15 characters per card. Never split a store name or product name across two cards ("Sweet Molly Kate's", "pumpkin roll", "Tic Tac Toys" stay whole), even if a card runs a bit long.
 - **Animation (Oz is open to trying these; confirm on the first reels):**
@@ -199,7 +200,11 @@ In Oz's words:
 Rules for Claude:
 
 - **Trim b-roll:** drop the first and last second of every b-roll clip (the shake from pressing record). Never use those frames, even when a clip is short.
-- **120 fps b-roll:** slow it down (120 into a 30 fps timeline plays at 25%, or pick a speed between that and 100% to fit the beat). Only on b-roll: talking shots play at normal speed.
+- **Talking clips too (Oz, 2026-11-30):** "On many clips, cut out the last bit of the clip, it's shaky from me pressing rec, or I hear myself talking. Don't want any of that." `cut` never uses the first or last second of any camera file (`CLIP_EDGE`), and a line's tail stops at most 0.6 s past the last word (`VOICE_TAIL`), so the shot doesn't run on into Oz's voice or room noise.
+- **Ums (Oz, 2026-11-30):** remove "um"s when they're well isolated (silence on both sides). Parakeet leaves most fillers out of the transcript, so look for voiced blobs in the gaps between words and in each shot's head and tail, then end the shot before them (`end:`) or split the line. Example: SMK Nov 20, the "uh" at C0026 23.07-23.5 s after "for the holidays".
+- **Hard cuts (Oz, 2026-11-30):** too many hard cuts up front read as choppy (SMK Nov 20 opened jump, punch-in, scale back, punch-in). Hide a jump in one take under b-roll, or punch in on the second piece; don't stack them.
+- **Dark clips (Oz, 2026-11-30):** brighten them. `auto_exposure: {target: 0.50, max_gamma: 1.4}` lifts any clip whose graded picture averages under 0.50. This is preview-only: the XML carries no grade, so in Premiere it's done by hand.
+- **120 fps b-roll:** slow it down (120 into a 30 fps timeline plays at 25%, or pick a speed between that and 100% to fit the beat). Only on b-roll: talking shots play at normal speed. Oz (2026-11-30): 30 to 60%. `broll_speed: 0.4` in a plan sets the default, and a 5th value on a b-roll entry overrides it. The XML carries the speed as a Time Remap filter.
 - **File names:** `<STORE> <WHAT IT'S ABOUT>.mp4`, starting with the store's abbreviation, for example `TTT TURKEYS.mp4`, `SMK PUMPKIN TREATS.mp4`, `ZOLAS THANKSGIVING REEL.mp4`. Store codes seen so far: TTT (Tic Tac Toys), SMK (Sweet Molly Kate's), KK (Kaffee Klatsch), WVJ (Whiskey Valley Jerky), RWD (Rusty Willow Decor), NRL, ZOLAS, Warfels, Redbanks.
 - **Finals folder:** `<month folder>/<date> MEDIA DAY/VIDEO/3_FINALS` (as in `11.NOV/11.6 MEDIA DAY`).
 

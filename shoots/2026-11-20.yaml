@@ -1,7 +1,11 @@
 # Dayton Market media day, Nov 20 2026. Built by `palefire cut shoots/2026-11-20.yaml [ids] --preview`.
+# v2 (Claude, 2026-11-30, Oz's notes): b-roll in slow motion at 40% (120 fps source), dark clips brightened,
+# TTT captions off her face and off the products, SMK open without the run of hard cuts and the "uh" after "holidays"
+# out, no shot within 1 s of either end of a clip, tails stop before the camera operator talks.
 # v1 (Claude, 2026-11-30), for Oz to review. Dayton style, not Pale Fire: Palatino Bold captions in each store's
 # colour at 40% down, 1 to 5 words (about 15 characters), market holiday hours on the last seconds, -14 LUFS.
-# Redbanks (C0032) is not here: Oz already finished it (EDITED/VIDZ/REDBANKS HOLIDAY MEATS & GIVEAWAY.mp4).
+# Redbanks: EDITED/VIDZ/REDBANKS HOLIDAY MEATS & GIVEAWAY.mp4 (Nov 22) exists, but its captions keep the ASR's errors
+# ("your oysters", "the kites"); RB_1120_holiday_meats below is a Dayton-style version for Oz to compare.
 #
 # Footage: Sony, S-Log3, 1080p at 119.88 fps, shot vertical with no rotation tag. Talking shots play at normal speed.
 # B-roll windows skip the first and last second of every clip (Oz: shake from pressing record).
@@ -19,6 +23,13 @@ finish: "eq=brightness=0.015:saturation=1.06,colorbalance=rs=0.025:gs=0.005:bs=-
 music_dir: "/Volumes/2026-27/!ASSETS/EPIDEMIC SOUND/Epidemic Sound/Music"
 music_db: {talk: -20, punch: -20, action: -8, react: -8, end: -20}
 snap_window: 0.30
+broll_speed: 0.4          # Oz: slow-mo b-roll to 30-60%; 120 fps stays smooth at 40%
+auto_exposure: {target: 0.50, max_gamma: 1.4}
+# Oz's Canva giveaway card (1080x1920, 5.3 s, static): already vertical, no LUT, no exposure lift.
+media: {RB_GIVEAWAY: "~/Downloads/Your paragraph text.mp4"}
+clip_rotate: {RB_GIVEAWAY: 0}
+clip_lut: {RB_GIVEAWAY: none}
+clip_gamma: {RB_GIVEAWAY: 1.0}   # Oz: brighten dark clips (graded mean luma under 0.50 gets a gamma lift)
 
 style:
   caption:
@@ -35,6 +46,7 @@ style:
   end_card:               # Oz: market hours only, no logo or store info. Holiday hours run until 2026-12-25.
     lines: [[Holiday hours, 0.62], Tuesday–Saturday, 9am–6pm]
     dur: 2.6
+    y: 1260               # under the captions, on the speaker's chest
 
 # Phrase fixes. A fixed phrase becomes one caption token, so store and product names never split across cards.
 fix:
@@ -68,17 +80,25 @@ fix:
   fourlegged friends: four-legged friends
   all natural: All natural
   100% beef: 100% beef
+  red mac's: Redbanks           # the card and the sign spell it Redbanks
+  red banks: Redbanks
+  kites country ham: Kite's country ham   # CHECK with Oz: heard as "kites"; Kite's is a Virginia country ham
+  christmas raffle: Christmas raffle
+  100 plus baskets: $100-plus baskets      # his words; the card says "$100 basket from RedBanks" (CHECK with Oz)
 
 reels:
   # ---------------------------------------------------------------- Tic Tac Toys
   - id: TTT_1120_dad_gifts
     title: TTT DAD GIFT GUIDE
     caption_color: "#E0B388"        # tan with a dark edge, as on Oz's TTT TURKEYS card
+    caption: {y: 960, y_broll: 440}  # Oz: 40% sat on her face and on the products. 50% while she talks (her chest),
+                                     # 23% over b-roll (above the boxes, which fill the middle of those shots)
     music: ES_137947_Chemistry! (Instrumental Version).mp3   # upbeat pop, 115 BPM, steady grid
     music_at: 22.8                   # into the track's body, past the intro drop
     segments:
       - [C0004,  1.36,  9.72, talk,    # We make gift giving for dad super easy at Tic Tac Toys. Follow me as we fill this basket with gifts for dads of all kinds.
-         {broll: [[C0006, 2.5, 5.4, 2.2]]}]          #   her picking gifts off the shelf on "fill this basket"
+         {broll: [[C0006, 2.5, 5.4, 2.2, 0.6]]}]     #   her picking gifts off the shelf on "fill this basket" (60%: she's
+                                                     #   mouthing words in it, so not as slow)
       - [C0004, 21.44, 25.04, talk,    # For the hands-on dad. Speks are a great choice.
          {broll: [[C0018, 1.0, 2.1, 2.2]]}]          #   Speks squishy balls
       - [C0004, 25.97, 29.62, talk,    # They're magnetic or squishy sensory toys.
@@ -105,19 +125,22 @@ reels:
     music: ES_284815_Bucket List (Instrumental Version) - SCENE.mp3   # upbeat, 88 BPM, very steady
     music_at: 12.9
     segments:
-      - [C0026,  2.96,  4.62, talk]    # Hi everybody. We're here at
-      - [C0026,  6.32,  9.26, punch]   # Sweet Molly Kate's, and we've got some new flavors here.  (jump past "Molly Capes today")
+      - [C0026,  2.96,  4.62, talk,    # Hi everybody. We're here at
+         {broll: [[C0027, 3.0, 1.45, 0.6]]}]         #   cookie trays over the jump to "Sweet Molly Kate's" (Oz: too many hard cuts up front)
+      - [C0026,  6.32,  9.26, talk,    # Sweet Molly Kate's, and we've got some new flavors here.  (jump past "Molly Capes today")
+         {broll: [[C0027, 3.24, 0.0, 1.4]]}]         #   same tray shot, continuous; back on her, same framing as the next line
       - [C0026,  9.44, 13.82, talk,    # We have some pecan bars that are almost like the pecan pie,
-         {broll: [[C0030, 1.0, 0.6, 2.6]]}]
-      - [C0026, 16.08, 18.14, punch]   # So they're quite delicious though.
+         {broll: [[C0030, 1.0, 0.6, 4.2]]}]          #   pecan bars to the end of the line, so the next line opens on her (no jump cut)
+      - [C0026, 16.08, 18.14, talk]    # So they're quite delicious though.
       - [C0026, 20.00, 22.89, talk,    # We have some gingerbread cookies too for the holidays.
-         {broll: [[C0029, 1.0, 0.6, 2.6]]}]
+         {end: 23.0, broll: [[C0029, 1.0, 0.0, 3.4]]}]   #   gingerbread from the first word: no jump from the last line. Ends before
+                                                     #   the "uh" at 23.07-23.5 (silence either side of it)
       - [C0026, 29.03, 32.93, talk,    # Also we have some cranberry orange shortbread cookies.
          {broll: [[C0027, 1.2, 1.4, 2.8]]}]
       - [C0026, 33.11, 40.31, punch,   # We had one lady that came in here bought one package of these. She came back the next day because she said they're her new obsession.
-         {broll: [[C0028, 1.0, 2.0, 1.8]]}]
+         {end: 40.66, broll: [[C0028, 1.0, 2.0, 1.8]]}]  #   ends before her next "So" starts (40.74)
       - [C0026, 43.91, 48.51, talk]    # And we have some freeze-dried treats that are cheesecake bites.  (C0031, the bites b-roll, is out of focus: stay on her)
-      - [C0026, 54.80, 58.30, end]     # So these are some new flavors. Come down and try them out.
+      - [C0026, 54.80, 58.30, punch]   # So these are some new flavors. Come down and try them out.  (punch-in: same framing as the last line otherwise)
 
   # ---------------------------------------------------------------- Whiskey Valley Jerky
   - id: WVJ_1120_stocking_stuffers
@@ -143,3 +166,20 @@ reels:
       - [C0034, 33.93, 36.97, talk,    # All natural, 100% beef with no additives.
          {broll: [[C0036, 1.0, 0.2, 2.8]]}]     #   Penny's Pride dog jerky treats
       - [C0034, 37.29, 41.81, end]     # Come on down to the Whiskey Valley Jerky Shop in the Dayton Market to get your treats today.
+
+  # ---------------------------------------------------------------- Redbanks
+  - id: RB_1120_holiday_meats
+    title: REDBANKS HOLIDAY MEATS & GIVEAWAY
+    caption_color: "#A3162E"        # Redbanks maroon, from Oz's giveaway card
+    caption: {edge: "#FFFFFF", y: 1000, y_broll: 750}   # white edge reads on the dark kitchen; his face sits at 35-45%;
+                                                        # over the card, the gap between "Christmas Giveaway" and "every $25"
+    end_card: {lines: [[Holiday hours, 0.62], Tuesday–Saturday, 9am–6pm], dur: 2.6, y: 1340}   # clear of the 52% captions
+    music: ES_277322_Road to Durango - Will Harrison.mp3   # country (Oz: Redbanks gets country)
+    music_at: 6.2
+    segments:
+      - [C0032,  2.40,  8.95, talk]    # Come and visit us at the Dayton Market to fill your oysters, your Redbanks ham
+      - [C0032,  9.84, 13.82, punch]   # cured, smoked ham, the Kite's country ham,
+      - [C0032, 14.72, 23.19, talk,    # and every $25 enter the Christmas raffle. For a $100-plus basket of goodies from the store.
+         {broll: [[RB_GIVEAWAY, 0.2, 1.0, 8.2, 0.6]]}]   #   Oz's Canva card, held under the whole raffle line
+      - [C0032, 24.67, 27.05, end]     # Come visit Redbanks this holiday season.
+
