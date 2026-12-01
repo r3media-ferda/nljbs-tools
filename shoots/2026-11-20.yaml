@@ -102,6 +102,8 @@ reels:
       ⭐ Star Wars dad: Metal Earth model kits
 
       Come get your dad's gift at Tic Tac Toys in the Dayton Market. Holiday hours: Tuesday–Saturday, 9am–6pm.
+
+      📍 Tic Tac Toys @ The Dayton Market
     caption_color: "#E0B388"        # tan with a dark edge, as on Oz's TTT TURKEYS card
     caption_style: {y: 960, y_broll: 440}  # Oz: 40% sat on her face and on the products. 50% while she talks (her chest),
                                      # 23% over b-roll (above the boxes, which fill the middle of those shots)
@@ -142,6 +144,8 @@ reels:
       🍰 Freeze-dried cheesecake bites: crunchy, not smushy
 
       Come down to the Dayton Market and try them out. Holiday hours: Tuesday–Saturday, 9am–6pm.
+
+      📍 Sweet Molly Kate's @ The Dayton Market
     caption_color: "#F4A9C4"        # Sweet Molly Kate's pink (OZ_EDITING_WORKFLOW: pink for SMK)
     caption_style: {y: 900}                # she sits high in frame: 40% lands on her chin, so the cards go just under it
     music: ES_284815_Bucket List (Instrumental Version) - SCENE.mp3   # upbeat, 88 BPM, very steady
@@ -174,6 +178,8 @@ reels:
       Sample sizes for the little stockings, bigger bags for the extra-large ones. Find them at the Whiskey Valley Jerky Shop in the Dayton Market.
 
       Holiday hours: Tuesday–Saturday, 9am–6pm.
+
+      📍 Whiskey Valley Jerky @ The Dayton Market
     caption_color: "#E9B35A"        # whiskey amber (no WVJ caption colour on record yet: CHECK with Oz)
     music: ES_284500_Whiskey on My Own (Instrumental Version) - Wildflowers.mp3   # country, 79 BPM
     music_at: 51.6
@@ -194,6 +200,8 @@ reels:
       Penny's Pride dog jerky treats: all natural, 100% beef, no additives.
 
       Grab some at the Whiskey Valley Jerky Shop in the Dayton Market. Holiday hours: Tuesday–Saturday, 9am–6pm.
+
+      📍 Whiskey Valley Jerky @ The Dayton Market
     caption_color: "#E9B35A"
     music: ES_253816_The High Lonesome - Roots and Recognition.mp3   # country, 120 BPM
     music_at: 0.8
@@ -215,6 +223,8 @@ reels:
       🎁 Christmas giveaway: every $25 you spend = 1 entry. The winner takes home a $100 basket of goodies from Redbanks.
 
       Come visit Redbanks at the Dayton Market this holiday season. Holiday hours: Tuesday–Saturday, 9am–6pm.
+
+      📍 Redbanks @ The Dayton Market
     caption_color: "#A3162E"        # Redbanks maroon, from Oz's giveaway card
     caption_style: {edge: "#FFFFFF", y: 1000, y_broll: 750}   # white edge reads on the dark kitchen; his face sits at 35-45%;
                                                         # over the card, the gap between "Christmas Giveaway" and "every $25"

@@ -178,6 +178,7 @@ In Oz's words:
   | Zola's | a little slower |
   | Others | by mood: country or pop, slower with percussion for product montages |
 
+- **Post captions (Oz, 2026-12-01):** every Dayton Market post caption ends with a pin line: the 📍 emoji, the featured store, then `@ The Dayton Market`, e.g. `📍 Whiskey Valley Jerky @ The Dayton Market`. Store names as the store writes them: Tic Tac Toys, Sweet Molly Kate's, Whiskey Valley Jerky, Redbanks. Post captions live in the shoot plan as each reel's `caption:`.
 - **Building Dayton reels with `palefire cut`** (first done on `shoots/2026-11-20.yaml`; copy it for the next media day):
   - `style.caption` sets Palatino Bold (`index: 2`), size, edge, soft shadow, `y: 770` (40%), `max_chars: 15`, `max_words: 5`. Without a `style:` block, `cut` falls back to Pale Fire's Montserrat look.
   - Per reel: `caption_color` (store color) and `caption_style: {y: ..., y_broll: ...}` when 40% lands on the speaker's face.
