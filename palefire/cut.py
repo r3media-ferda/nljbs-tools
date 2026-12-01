@@ -1034,8 +1034,8 @@ def run(plan_yaml, ids=None, preview=False):
         keys = level_keys(segs, cfg["music_db"])
         style = cfg.get("style") or {}
         cap_style = None
-        if style.get("caption"):  # per reel: caption_color (store colour) and caption: {y, size, ...} overrides
-            cap_style = dict(style["caption"], **(reel.get("caption") or {}))
+        if style.get("caption"):  # per reel: caption_color (store colour) and caption_style: {y, size, ...} overrides (caption: is the post text)
+            cap_style = dict(style["caption"], **(reel.get("caption_style") or {}))
             if reel.get("caption_color"):
                 cap_style["color"] = reel["caption_color"]
         cards = captions(segs, words, cfg.get("fix"), cap_style)

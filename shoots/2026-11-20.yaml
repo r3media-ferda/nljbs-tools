@@ -92,8 +92,18 @@ reels:
   - id: TTT_1120_dad_gifts
     final: "VIDEO/3_FINALS/TTT DAD GIFT GUIDE.mp4"      # v2 preview approved by Oz 2026-11-30; upload copy ~/r3-work/social/TTT DAD GIFT GUIDE_SOCIAL.mp4
     title: TTT DAD GIFT GUIDE
+    caption: |   # post text for Rella (Claude's draft, 2026-12-01; Oz approves before it goes in)
+      Shopping for Dad this year? We've got you 🎁
+
+      Fill a basket for every kind of dad at Tic Tac Toys:
+      🧲 Hands-on dad: Speks magnetic and squishy sensory toys
+      🔨 Builder dad: wooden kits that become a 3D working model
+      🕹️ Nostalgic dad: the world's smallest toys, Pac-Man included
+      ⭐ Star Wars dad: Metal Earth model kits
+
+      Come get your dad's gift at Tic Tac Toys in the Dayton Market. Holiday hours: Tuesday–Saturday, 9am–6pm.
     caption_color: "#E0B388"        # tan with a dark edge, as on Oz's TTT TURKEYS card
-    caption: {y: 960, y_broll: 440}  # Oz: 40% sat on her face and on the products. 50% while she talks (her chest),
+    caption_style: {y: 960, y_broll: 440}  # Oz: 40% sat on her face and on the products. 50% while she talks (her chest),
                                      # 23% over b-roll (above the boxes, which fill the middle of those shots)
     music: ES_137947_Chemistry! (Instrumental Version).mp3   # upbeat pop, 115 BPM, steady grid
     music_at: 22.8                   # into the track's body, past the intro drop
@@ -123,8 +133,17 @@ reels:
   - id: SMK_1120_new_flavors
     final: "VIDEO/3_FINALS/SMK NEW FLAVORS.mp4"      # v2 preview approved by Oz 2026-11-30; upload copy ~/r3-work/social/SMK NEW FLAVORS_SOCIAL.mp4
     title: SMK NEW FLAVORS
+    caption: |   # post text for Rella (Claude's draft, 2026-12-01; Oz approves before it goes in)
+      New flavors just landed at Sweet Molly Kate's 🍪
+
+      🥧 Pecan bars, almost like pecan pie (and yes, they've been taste-tested)
+      🎄 Gingerbread cookies, a great hostess gift for the holidays
+      🍊 Cranberry orange shortbread, one customer's new obsession. She came back the very next day!
+      🍰 Freeze-dried cheesecake bites: crunchy, not smushy
+
+      Come down to the Dayton Market and try them out. Holiday hours: Tuesday–Saturday, 9am–6pm.
     caption_color: "#F4A9C4"        # Sweet Molly Kate's pink (OZ_EDITING_WORKFLOW: pink for SMK)
-    caption: {y: 900}                # she sits high in frame: 40% lands on her chin, so the cards go just under it
+    caption_style: {y: 900}                # she sits high in frame: 40% lands on her chin, so the cards go just under it
     music: ES_284815_Bucket List (Instrumental Version) - SCENE.mp3   # upbeat, 88 BPM, very steady
     music_at: 12.9
     segments:
@@ -149,6 +168,12 @@ reels:
   - id: WVJ_1120_stocking_stuffers
     final: "VIDEO/3_FINALS/WVJ STOCKING STUFFERS.mp4"      # v2 preview approved by Oz 2026-11-30; upload copy ~/r3-work/social/WVJ STOCKING STUFFERS_SOCIAL.mp4
     title: WVJ STOCKING STUFFERS
+    caption: |   # post text for Rella (Claude's draft, 2026-12-01; Oz approves before it goes in)
+      The best stocking stuffers you can get 🧦
+
+      Sample sizes for the little stockings, bigger bags for the extra-large ones. Find them at the Whiskey Valley Jerky Shop in the Dayton Market.
+
+      Holiday hours: Tuesday–Saturday, 9am–6pm.
     caption_color: "#E9B35A"        # whiskey amber (no WVJ caption colour on record yet: CHECK with Oz)
     music: ES_284500_Whiskey on My Own (Instrumental Version) - Wildflowers.mp3   # country, 79 BPM
     music_at: 51.6
@@ -163,6 +188,12 @@ reels:
   - id: WVJ_1120_dog_treats
     final: "VIDEO/3_FINALS/WVJ DOG TREATS.mp4"      # v2 preview approved by Oz 2026-11-30; upload copy ~/r3-work/social/WVJ DOG TREATS_SOCIAL.mp4
     title: WVJ DOG TREATS
+    caption: |   # post text for Rella (Claude's draft, 2026-12-01; Oz approves before it goes in)
+      Did you know we've got treats for your four-legged friends too? 🐶
+
+      Penny's Pride dog jerky treats: all natural, 100% beef, no additives.
+
+      Grab some at the Whiskey Valley Jerky Shop in the Dayton Market. Holiday hours: Tuesday–Saturday, 9am–6pm.
     caption_color: "#E9B35A"
     music: ES_253816_The High Lonesome - Roots and Recognition.mp3   # country, 120 BPM
     music_at: 0.8
@@ -176,8 +207,16 @@ reels:
   - id: RB_1120_holiday_meats
     final: "VIDEO/3_FINALS/REDBANKS HOLIDAY MEATS.mp4"      # v2 preview approved by Oz 2026-11-30; upload copy ~/r3-work/social/REDBANKS HOLIDAY MEATS_SOCIAL.mp4
     title: REDBANKS HOLIDAY MEATS & GIVEAWAY
+    caption: |   # post text for Rella (Claude's draft, 2026-12-01; Oz approves before it goes in)
+      Holiday meats are in at Redbanks 🎄
+
+      Cured ham, smoked ham and country ham, all ready for your holiday table.
+
+      🎁 Christmas giveaway: every $25 you spend = 1 entry. The winner takes home a $100 basket of goodies from Redbanks.
+
+      Come visit Redbanks at the Dayton Market this holiday season. Holiday hours: Tuesday–Saturday, 9am–6pm.
     caption_color: "#A3162E"        # Redbanks maroon, from Oz's giveaway card
-    caption: {edge: "#FFFFFF", y: 1000, y_broll: 750}   # white edge reads on the dark kitchen; his face sits at 35-45%;
+    caption_style: {edge: "#FFFFFF", y: 1000, y_broll: 750}   # white edge reads on the dark kitchen; his face sits at 35-45%;
                                                         # over the card, the gap between "Christmas Giveaway" and "every $25"
     end_card: {lines: [[Holiday hours, 0.62], Tuesday–Saturday, 9am–6pm], dur: 2.6, y: 1340}   # clear of the 52% captions
     music: ES_277322_Road to Durango - Will Harrison.mp3   # country (Oz: Redbanks gets country)

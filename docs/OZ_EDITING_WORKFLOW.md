@@ -135,7 +135,7 @@ Rules for Claude:
 
 - **Font:** per client (see Per client): Palatino for Dayton Market, Montserrat for Pale Fire; otherwise Avery's fonts in `R3_SHORT_FORM_STYLE.md`. Color follows the store's branding (see Color and look).
 - **Placement:** about 40% down the frame (y ≈ 770 of 1920), below the speaker's face. If a face or the product sits there, nudge the card down rather than covering it, and stay inside the Reels safe zone (y 270 to 1250, clear of the right-side buttons). This replaces Avery's 60% for Oz's reels.
-  - Oz's notes on the Nov 20 TTT reel (2026-11-30): at 40% the cards sat on her face and on the products in the b-roll. He asked for 50% or 25-30%. Where one height can't clear both, place them per shot: `caption: {y: 960, y_broll: 440}` puts cards at 50% while she talks and at 23% over b-roll.
+  - Oz's notes on the Nov 20 TTT reel (2026-11-30): at 40% the cards sat on her face and on the products in the b-roll. He asked for 50% or 25-30%. Where one height can't clear both, place them per shot: `caption_style: {y: 960, y_broll: 440}` puts cards at 50% while she talks and at 23% over b-roll.
 - **Source:** Premiere auto-captions, then fix by hand. Claude starts from the ASR words and fixes spelling of store names, products and people the same way.
 - **Card length:** about 15 characters per card. Never split a store name or product name across two cards ("Sweet Molly Kate's", "pumpkin roll", "Tic Tac Toys" stay whole), even if a card runs a bit long.
 - **Animation (Oz is open to trying these; confirm on the first reels):**
@@ -180,7 +180,7 @@ In Oz's words:
 
 - **Building Dayton reels with `palefire cut`** (first done on `shoots/2026-11-20.yaml`; copy it for the next media day):
   - `style.caption` sets Palatino Bold (`index: 2`), size, edge, soft shadow, `y: 770` (40%), `max_chars: 15`, `max_words: 5`. Without a `style:` block, `cut` falls back to Pale Fire's Montserrat look.
-  - Per reel: `caption_color` (store color) and `caption: {y: ...}` when 40% lands on the speaker's face.
+  - Per reel: `caption_color` (store color) and `caption_style: {y: ..., y_broll: ...}` when 40% lands on the speaker's face.
   - `style.end_card` puts the hours over the last 2.6 s, below the captions (y 1180).
   - Store caption colors used so far (Claude's picks, check with Oz): TTT tan `#E0B388` with a dark edge (from Oz's TTT TURKEYS), SMK pink `#F4A9C4`, WVJ whiskey amber `#E9B35A`.
   - Media-day camera: Sony, S-Log3, 1080p at 119.88 fps, shot vertical with no rotation tag (`rotate: -90`), files in `VIDEO/1_raw` (`clips: 1_raw`). LUT #1 graded the Nov 20 shoot best.
