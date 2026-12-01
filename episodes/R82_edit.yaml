@@ -49,9 +49,10 @@ tattoo_only: []
 # hosts matched to each other, mix-bus compression + true-peak limiter shared across the three files.
 # Cut mix measured -14.2 LUFS / -1.7 dBTP; files are sample-aligned with the originals.
 mic_files:
-  - /Volumes/NLJBS Drive/WORKING SHOP TALM FILES/11.17.26/RECORDING 1/R82_AUDIO/mic 1_R82_LEVEL.wav
-  - /Volumes/NLJBS Drive/WORKING SHOP TALM FILES/11.17.26/RECORDING 1/R82_AUDIO/mic 2_R82_LEVEL.wav
-  - /Volumes/NLJBS Drive/WORKING SHOP TALM FILES/11.17.26/RECORDING 1/R82_AUDIO/mic 3_R82_LEVEL.wav
+  - /Volumes/NLJBS Drive/WORKING SHOP TALM FILES/11.17.26/RECORDING 1/R82_AUDIO/mic 1_R82_STUDIO.wav
+  - /Volumes/NLJBS Drive/WORKING SHOP TALM FILES/11.17.26/RECORDING 1/R82_AUDIO/mic 2_R82_STUDIO.wav
+  - /Volumes/NLJBS Drive/WORKING SHOP TALM FILES/11.17.26/RECORDING 1/R82_AUDIO/mic 3_R82_STUDIO.wav
+studio: true                         # levels: denoise + EQ + de-ess + automix -> mic N_R82_STUDIO.wav
 intro_music_gain_db: 1.4             # R81 intro levels measure -15.6 LUFS (peak -2.7) -> -14.2
 
 grade:                               # same camera bodies + looks as R81 (reels bake these; switcher stays raw)

@@ -22,6 +22,24 @@ from .switcher import FPS, speaker_runs
 
 SR = 44100
 TARGET_I, TARGET_TP = -14.0, -1.5
+# `studio: true` in the edit config: denoise, de-mud, presence, de-ess per mic, then automix (below).
+STUDIO_AF = ("highpass=f=80,afftdn=nr=12:nf=-50:tn=1,equalizer=f=300:t=q:w=1:g=-3,"
+             "equalizer=f=4500:t=q:w=1.2:g=2.5,deesser=i=0.4")
+
+
+def automix(xs, k=2.0, floor_db=-18.0, win_ms=20.0, hold_ms=150.0):
+    """Gain-sharing automixer: each mic's gain follows its share of the summed power (sharpened by k),
+    so whoever is talking stays up and the other mics' bleed drops. Two people talking split evenly."""
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    W = int(SR * win_ms / 1000); H = int(SR * hold_ms / 1000)
+    p = [uniform_filter1d((x * x).astype(np.float32), W) ** k + 1e-30 for x in xs]
+    tot = sum(p)
+    floor = 10 ** (floor_db / 20)
+    # hold the gain open through short gaps, then smooth so the fades never click
+    return [uniform_filter1d(maximum_filter1d(np.maximum(np.sqrt(q / tot), floor), H), W).astype(np.float32)
+            for q in p]
+
+
 def comp_gain(m, thr_db=-26.0, ratio=3.0, rms_ms=10.0, smooth_ms=20.0):
     """Mix-bus RMS compressor gain curve (feed-forward, hold+average smoothing, no look-behind lag)."""
     from scipy.ndimage import minimum_filter1d, uniform_filter1d
@@ -57,12 +75,12 @@ def limiter_gain(m, look_ms=2.0, ceiling_db=TARGET_TP - 0.3, release_ms=15.0):
     return np.minimum(uniform_filter1d(h, L + 1), need).astype(np.float32)
 
 
-def measure_lag(a, b, span=8):
+def measure_lag(a, b, span=8, search=300):
     """Sample lag of b vs a over a few 8 s windows (0 = aligned)."""
     out = []
     for c in (0.25, 0.5, 0.75):
-        i = int(c * len(a)); w = a[i:i + SR * span]; v = b[i - 300:i + SR * span + 300]
-        xc = np.correlate(v, w, "valid"); out.append(int(np.argmax(xc)) - 300)
+        i = int(c * len(a)); w = a[i:i + SR * span]; v = b[i - search:i + SR * span + search]
+        xc = np.correlate(v, w, "valid"); out.append(int(np.argmax(xc)) - search)
     return out
 
 
@@ -108,19 +126,26 @@ def run(edit_yaml):
     ranges = cut_ranges(plan, B0f)
     names = [m["who"].upper() for m in ep["mics"]]
     out_dir = work / "levels"; out_dir.mkdir(exist_ok=True)
+    studio = bool(E.get("studio"))
+    af = STUDIO_AF if studio else "highpass=f=70"
+    tag = "STUDIO" if studio else "LEVEL"
 
     # 1. high-pass each mic, gain so every host's own speech sits at -20 LUFS (hosts matched to each other)
     runs, _ = speaker_runs(np.load(work / "levels.npy"), names, *E["body"])
     own_sel = lambda x, nm: np.concatenate([x[int(a * SR):int(b * SR)] for a, b, s in runs if s == nm])
     comp, raw_own = [], []
     for i, m in enumerate(ep["mics"]):
-        x = decode(m["file"], "highpass=f=70")
+        x = decode(m["file"], af)
+        if studio:      # afftdn delays the signal (~25 ms): shift back so the mics stay on picture
+            d = int(np.median(measure_lag(decode(m["file"], "highpass=f=70"), x, search=4000)))
+            x = np.concatenate([x[d:], np.zeros(d, np.float32)]) if d > 0 else x
+            print(f"mic {i + 1}: studio chain delay {d} samples, compensated", flush=True)
         raw_own.append(loudness(own_sel(x, names[i]))[0])
         comp.append(x * 10 ** ((-20.0 - raw_own[-1]) / 20))
         print(f"mic {i + 1} {names[i]}: own speech raw {raw_own[-1]:.1f} LUFS -> {-20.0 - raw_own[-1]:+.1f} dB",
               flush=True)
     n = min(len(x) for x in comp); comp = [x[:n] for x in comp]
-    g_spk = [1.0] * len(comp)
+    g_spk = automix(comp) if studio else [1.0] * len(comp)
 
     # 2. common gain, then compressor + limiter gain curves computed on the summed mix and applied to
     #    every mic (Premiere sums the tracks linearly, so the sum it plays gets exactly this processing)
@@ -142,11 +167,11 @@ def run(edit_yaml):
     report_lim = lg
     finals, report = [], {"target": {"I": TARGET_I, "TP": TARGET_TP}, "mics": []}
     for i, m in enumerate(ep["mics"]):
-        dst = out_dir / f"mic {i + 1}_R{rel}_LEVEL.wav"
+        dst = out_dir / f"mic {i + 1}_R{rel}_{tag}.wav"
         write_wav(xs[i] * env, dst)
         y = decode(dst); finals.append(y[:n])
         lag = measure_lag(decode(m["file"], "highpass=f=70")[:n], y[:n])
-        gain_db = 20 * np.log10(g_spk[i] * G) + (-20.0 - raw_own[i])      # before the shared dynamics
+        gain_db = 20 * np.log10(G) + (-20.0 - raw_own[i])      # before the automix and shared dynamics
         report["mics"].append({"file": str(dst), "who": names[i], "own_speech_raw_lufs": round(raw_own[i], 1),
                                "gain_db": round(float(gain_db), 2), "lag_samples": lag,
                                "samples": int(len(y)), "orig_samples": int(n)})
