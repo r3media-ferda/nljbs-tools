@@ -10,6 +10,9 @@ fix:                               # ASR -> caption text
   league.: sleeve.                 # the post caption: "4-5 cover-ups in this sleeve"
   Diverson.: Deverson.
   task.: tats.
+  Matowaka.: Matoaca.
+  junks.: Junction.
+  Legislatus: Lies Just
 reels:
   - id: "01"
     slug: tacojoe-aztec-dragon
@@ -136,3 +139,48 @@ reels:
       - [1537.1, I, 1539.4, from.]
       - [1551.9, And, 1557.0, Reaper.]
       - [1572.7, "There's", 1577.4, stupid.]
+  # Hell's Junction trailer (George Archer's film, played in the pre-show; Avery confirmed George okayed clips 2026-12-02).
+  # Trailer sound + captions come from OBS (the mics only heard it through the room): obs_trailer_words.json = Parakeet
+  # on the OBS audio, mic-time. Trailer is 2.39:1 letterboxed in OBS at y 139-941; screen_box crops the middle.
+  - id: "08"
+    slug: hells-junction-trailer
+    kind: screen
+    audio: obs
+    words: obs_trailer_words.json
+    screen_box: [320, 139, 1600, 941]
+    gap: 0.8
+    tail: 1.5
+    title: "Hell's Junction: the true story of the madman of Matoaca"
+    caption: "First look at Hell's Junction from George Archer. The true story of the madman of Matoaca, out 01/30/2027. More on No Lies Just Bullshit soon."
+    tags: [hells junction, george archer, horror movie, true crime, matoaca, trailer, shop talk, nljbs]
+    red: [BLOOD, "17", VICTIMS, "HELL'S", JUNCTION, MADMAN, MATOACA, MUTILATIONS, MEDICAL, BODIES, ASYLUM, CHOMP, PHOTOS, HORRIFIC]
+    ranges:
+      - [60.9, The, 70.1, earth.]
+      - [71.4, "Hell's", 72.5, Junction.]
+      - [99.2, The, 104.2, Matowaka.]
+      - [105.9, Missing, 107.9, Mutilations.]
+      - [112.8, Precise, 114.9, used.]
+      - [122.6, We, 125.0, bodies.]
+      - [127.4, So, 131.6, out.]
+      - [148.8, Chomp, 149.5, chomp.]
+      - [152.2, Of, 153.5, photos.]
+      - [156.2, Yeah, 161.4, bad.]
+      - [163.5, "Hell's", 164.3, junks.]
+  - id: "09"
+    slug: hells-junction-gas-pedal
+    kind: tattoo
+    screen_box: [320, 139, 1600, 941]
+    pool: [[74.0, 81.0], [93.0, 99.0], [106.0, 112.0], [118.0, 126.0], [140.0, 150.0], [162.5, 166.5]]
+    title: It starts with the gas pedal just down
+    caption: "We watched the Hell's Junction trailer before the show. Pretty gnarly. Shouts to George Archer, out 01/30/2027. More on No Lies Just Bullshit."
+    tags: [hells junction, george archer, horror movie, trailer reaction, shop talk, nljbs]
+    red: [GNARLY, LOT, BAD, GAS, PEDAL, IMMEDIATE, GEORGE, ARCHER, "HELL'S", JUNCTION, BULLSHIT]
+    ranges:
+      - [175.3, Pretty, 176.1, "huh?"]
+      - [171.1, There, 173.0, "great?"]
+      - [174.1, That, 174.6, bad.]
+      - [175.3, Pretty, 176.7, lot.]
+      - [267.1, if, 267.9, "trailer,"]
+      - [269.2, It, 274.4, immediate.]
+      - [225.0, But, 227.8, Junction.]
+      - [242.9, yo, 245.0, Bullshit.]

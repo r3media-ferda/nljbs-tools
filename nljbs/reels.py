@@ -136,6 +136,9 @@ class Ctx:
 # ------------------------------------------------------------------ plan (port of plan80r.py)
 def plan(C, S):
     W = C.W
+    if S.get("words"):       # another transcript, e.g. the OBS audio for a trailer the mics only heard through the room
+        W = [dict(w=w["w"], t=w["t0"], end=w["t1"], s=next(iter(C.WHO)))
+             for w in json.loads((C.work / S["words"]).read_text())]
     rr = []
     for t0, fw, t1, lw in S["ranges"]:
         ci = [k for k, w in enumerate(W) if abs(w["t"] - t0) < 2.5 and norm(w["w"]).startswith(norm(str(fw)))]
@@ -153,6 +156,8 @@ def plan(C, S):
                 if s2 - e > 0.15: segs.append((cur, e, i, k)); cur = s2; i = k + 1
         e = min(W[j]["end"] + 0.08, (W[j + 1]["t"] - 0.03) if j + 1 < len(W) else W[j]["end"] + 0.08)
         segs.append((cur, e, i, j)); pieces += segs
+    if S.get("tail"):        # `tail:` seconds past the last word (let a title card play out)
+        a, b, i, j = pieces[-1]; pieces[-1] = (a, b + S["tail"], i, j)
     P, f = [], 0
     for a, b, i, j in pieces:
         nf = fr(b - a); P.append(dict(src0=round(a, 4), nf=nf, f0=f, i=i, j=j)); f += nf
@@ -205,7 +210,9 @@ def plan(C, S):
         if c: return min(c, key=lambda o: abs(o - tg))
         return min(hi, max(lo, tg))
     shots, x = [], 0
-    if S["kind"] == "talk":
+    if S["kind"] == "screen":                      # all screen: one shot per piece (jump cuts land on the cuts)
+        shots = [dict(f0=p["f0"], f1=p["f0"] + p["nf"], kind="T") for p in P]; x = NF
+    elif S["kind"] == "talk":
         e = pick(x, 0.7, 1.3, 1.0); e = min(e, next_change(x)) if next_change(x) > fr(0.5) else e
         shots.append(dict(f0=0, f1=e, kind="F", who=spk_at(0))); x = e
         while x < NF:
@@ -283,11 +290,15 @@ def plan(C, S):
                     pi_ = (pi_ + 1) % len(pool); a_, b_ = pool[pi_]; pt = a_ + 0.3
                 if pt + D > b_ - 0.1: pt = max(a_, b_ - D - 0.1)   # short view: use its tail
                 o = pt; pt += D
-            elif not C.fits(o, D) or not (CL[0] <= o and o + D <= CL[1]):
+            elif not S.get("screen_box") and (not C.fits(o, D) or not (CL[0] <= o and o + D <= CL[1])):
                 cand = sorted([o + d / 10 for d in range(-1500, 1501)], key=lambda t: abs(t - o))
                 ok = [t for t in cand if CL[0] <= t and t + D <= CL[1] and C.fits(t, D)]
                 if ok: o = ok[0]
                 else: still = True
+            if S.get("screen_box"):                       # a video on screen (trailer): fixed frame, never a still
+                res.append(dict(f0=s["f0"], f1=s["f1"], kind="T", xin=xin, obs=round(o, 3), still=False,
+                                box=list(S["screen_box"]), z0=1.0, z1=round(1.0 + PUSH * D, 4)))
+                continue
             if not C.boxat(o): still = True              # no live post here: hold the nearest one in the clamp
             if res and any(r["kind"] == "T" for r in res):
                 lastT = [r for r in res if r["kind"] == "T"][-1]
@@ -305,7 +316,7 @@ def plan(C, S):
                 cx = (x0 + x1) / 2; w = (y1 - y0) * 0.95; bx = [int(cx - w / 2), y0, int(cx + w / 2), y1]
             res.append(dict(f0=s["f0"], f1=s["f1"], kind="T", xin=xin, obs=round(o, 3), still=still,
                             box=bx, z0=round(z0, 4), z1=z1))
-    return dict(id=S["id"], slug=S["slug"], kind=S["kind"], handle=S.get("handle"), title=S["title"],
+    return dict(id=S["id"], slug=S["slug"], kind=S["kind"], handle=S.get("handle"), title=S["title"], audio=S.get("audio", "mics"),
                 pieces=[dict(src0=p["src0"], nf=p["nf"], f0=p["f0"]) for p in P], shots=res, frames=NF,
                 dur=round(NF * FR, 2), words=RW)
 
@@ -438,6 +449,8 @@ def mic_mix(C):
 
 def assemble(C, Pl, files, ass_path, fonts, out_mp4):
     S = Pl["shots"]; inputs, fl = [], []
+    obs = Pl.get("audio") == "obs"                    # `audio: obs`: OBS's own track (a trailer's sound), shifted to mic time
+    ash = C.OFF["OBS"] if obs else 0.0; asrc = C.SRC["OBS"] if obs else str(mic_mix(C))
     for k, fn in enumerate(files):
         inputs += ["-i", fn]; fl.append(f"[{k}:v]settb=AVTB,fps=30000/1001,format=yuv420p[s{k}]")
     cur = "s0"; dur = (S[0]["f1"] - S[0]["f0"]) * FR
@@ -452,7 +465,7 @@ def assemble(C, Pl, files, ass_path, fonts, out_mp4):
     ap = []
     for i, p in enumerate(Pl["pieces"]):
         d = p["nf"] * FR
-        fl.append(f"[{len(files)}:a]atrim=start={p['src0']:.4f}:duration={d:.4f},asetpts=PTS-STARTPTS,"
+        fl.append(f"[{len(files)}:a]atrim=start={p['src0'] + ash:.4f}:duration={d:.4f},asetpts=PTS-STARTPTS,"
                   f"afade=t=in:d=0.006,afade=t=out:st={d - 0.006:.4f}:d=0.006[a{i}]")
         ap.append(f"[a{i}]")
     fl.append(f"{''.join(ap)}concat=n={len(ap)}:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,"
@@ -460,7 +473,7 @@ def assemble(C, Pl, files, ass_path, fonts, out_mp4):
     fl.append(f"[{cur}]ass={ass_path}:fontsdir={fonts}[v]")
     pre = C.tmp / f"{Pl['id']}_pre.mp4"; graph = C.tmp / f"{Pl['id']}_graph.txt"
     graph.write_text(";\n".join(fl))
-    sh([media.FFMPEG, "-v", "error", "-y"] + inputs + ["-i", str(mic_mix(C)), "-/filter_complex", str(graph),
+    sh([media.FFMPEG, "-v", "error", "-y"] + inputs + ["-i", asrc, "-/filter_complex", str(graph),
         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-map_metadata", "-1", "-map_chapters", "-1",
         "-shortest", str(pre)], "assemble")
@@ -585,7 +598,7 @@ def run(reels_yaml, ids=None, deliver=False, only_verify=False):
 
 def write_docs(C, results):
     reels = C.R["reels"]; rel = C.rel
-    tattoo = [S for S in reels if S["kind"] == "tattoo"]; talk = [S for S in reels if S["kind"] == "talk"]
+    tattoo = [S for S in reels if S["kind"] in ("tattoo", "screen")]; talk = [S for S in reels if S["kind"] == "talk"]
     order = []
     while tattoo or talk:                       # lead with a tattoo, slot the funny ones in between
         if tattoo: order.append(tattoo.pop(0))
