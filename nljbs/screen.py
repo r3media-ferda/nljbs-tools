@@ -2,7 +2,8 @@
 
 Outputs in the work dir:
   obs_diff10.npy   mean abs frame difference at 10 fps (OBS time)
-  screen.json      [{"k", "a", "b", "box": [x0,y0,x1,y1] | null, "gap_box"?}]   a/b = OBS seconds;
+  screen.json      [{"k", "a", "b", "box": [x0,y0,x1,y1] | null, "media": post box | null, "gap_box"?, "gap_media"?}]
+                   box = tattoo-ish region (reels.py); media = the post's photo/reel without IG comments (switcher)   a/b = OBS seconds;
                    gap_box = post box measured inside the moving gap before this run (video playing)
   screen/NNN.jpg   full-res still per run;  screen/sheet_N.jpg review sheets with boxes drawn
 """
@@ -89,6 +90,38 @@ def detect_box(im):
     return trim_box(g, [int(x0), int(ya), int(x1), int(yb)])
 
 
+def _runs(mask, gap):
+    """Contiguous True runs, bridging gaps shorter than `gap`."""
+    out, i, n = [], 0, len(mask)
+    while i < n:
+        if mask[i]:
+            j = i
+            while j < n and (mask[j] or (j + gap < n and mask[j:j + gap].any())): j += 1
+            out.append((i, j)); i = j
+        else: i += 1
+    return out
+def detect_media(im, y0=95, thr=0.12):
+    """Post media box (photo pixels), ignoring IG's dark UI and comment text."""
+    hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
+    s, v = hsv[..., 1].astype(np.float32), hsv[..., 2].astype(np.float32)
+    photo = (((s > 35) & (v > 45)) | (v > 140)).astype(np.float32)
+    photo = cv2.blur(photo, (31, 31)) > 0.5
+    photo[:y0] = False
+    col = photo[y0:].mean(0)
+    rs = [r for r in _runs(col > thr, 25) if r[1] - r[0] >= 120]
+    if not rs: return None
+    x0, x1 = max(rs, key=lambda r: col[r[0]:r[1]].sum())
+    parts = [(x0 + a, x0 + b) for a, b in _runs(col[x0:x1] > thr, 1)]
+    while len(parts) > 1 and parts[-1][1] - parts[-1][0] < 80: parts.pop()     # comment avatars beside the media
+    while len(parts) > 1 and parts[0][1] - parts[0][0] < 80: parts.pop(0)
+    x0, x1 = parts[0][0], parts[-1][1]
+    row = photo[:, x0:x1].mean(1)
+    rs = [r for r in _runs(row > thr, 25) if r[1] - r[0] >= 120]
+    if not rs: return None
+    ya, yb = max(rs, key=lambda r: row[r[0]:r[1]].sum())
+    return [int(x0), int(ya), int(x1), int(yb)]
+
+
 def trim_box(g, box, hi=232, lo=30, max_frac=0.3):
     """Shave white/black letterbox bars off the box edges (IG pads non-square posts)."""
     x0, y0, x1, y1 = box
@@ -138,7 +171,7 @@ def run(episode_yaml):
                             "-frames:v", "1", "-q:v", "3", str(jpg)], check=True)
         im = cv2.imread(str(jpg))
         box = detect_box(im)
-        out.append({"k": k, "a": round(a, 2), "b": round(b, 2), "box": box})
+        out.append({"k": k, "a": round(a, 2), "b": round(b, 2), "box": box, "media": detect_media(im)})
         t = cv2.resize(im, (480, 270))
         if box:
             cv2.rectangle(t, (box[0] // 4, box[1] // 4), (box[2] // 4, box[3] // 4), (0, 255, 0), 2)
@@ -151,14 +184,17 @@ def run(episode_yaml):
         g0 = out[i - 1]["b"] if i else 0.0
         if r["a"] - g0 < 3.0:
             continue
-        boxes = []
+        boxes, mboxes = [], []
         for f in (0.25, 0.5, 0.75):
             t = g0 + f * (r["a"] - g0); jpg = gdir / f"{t:08.2f}.jpg"
             if not jpg.exists():
                 subprocess.run([media.FFMPEG, "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", str(obs),
                                 "-frames:v", "1", "-q:v", "3", str(jpg)], check=True)
-            bx = detect_box(cv2.imread(str(jpg)))
+            gim = cv2.imread(str(jpg)); bx = detect_box(gim); mb = detect_media(gim)
             if bx: boxes.append(bx)
+            if mb: mboxes.append(mb)
+        if mboxes:   # median: gap frames can catch a scroll between layouts
+            r["gap_media"] = [int(v) for v in np.median(np.array(mboxes), axis=0)]
         if boxes:
             r["gap_box"] = [int(v) for v in np.median(np.array(boxes), axis=0)]
     (work / "screen.json").write_text(json.dumps(out, indent=0))

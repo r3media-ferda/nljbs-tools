@@ -84,6 +84,16 @@ def panel(centered, PA):
     return (1880 - PW, 180, 1880, 1050)
 
 
+def iou(a, b):
+    w = min(a[2], b[2]) - max(a[0], b[0]); h = min(a[3], b[3]) - max(a[1], b[1])
+    i = max(0, w) * max(0, h); area = lambda r: (r[2] - r[0]) * (r[3] - r[1])
+    return i / (area(a) + area(b) - i)
+
+
+def union(a, b):
+    return [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+
+
 def fitc(box, PA, pr):
     x0, y0, x1, y1 = box; w = x1 - x0; h = y1 - y0
     if w / h > PA:
@@ -269,7 +279,8 @@ def run(edit_yaml, deliver=False, variant=None):
     L10 = np.load(work / "levels.npy")
     Lmix = 10 * np.log10(np.sum(10 ** (L10 / 10), axis=0) + 1e-12)
     runs_scr = json.loads((work / "screen.json").read_text())
-    for r in runs_scr: r["box"] = (E.get("run_boxes") or {}).get(r["k"], r["box"])   # hand-measured boxes win
+    for r in runs_scr:   # hand-measured boxes win; then the post's media box (screen.py), then the old tattoo box
+        r["box"] = (E.get("run_boxes") or {}).get(r["k"]) or r.get("media") or r["box"]
     diff = np.load(work / "obs_diff10.npy")
     oo = OFF["OBS"]
 
@@ -290,7 +301,7 @@ def run(edit_yaml, deliver=False, variant=None):
                 prev_end, prev_box = b, (r["box"] if r["k"] not in hold_k and r["box"] else prev_box); continue
             # moving gap before this run: a video post if it moves steadily for >= 3 s
             # box measured inside the gap (screen.py gap_box); the previous run's box can sit on another layout
-            gbox = (E.get("gap_boxes") or {}).get(r["k"]) or r.get("gap_box") or prev_box
+            gbox = (E.get("gap_boxes") or {}).get(r["k"]) or r.get("gap_media") or r.get("gap_box") or prev_box
             if prev_end is not None and gbox and a - prev_end >= 3.0:
                 g = diff[int((prev_end - oo) * 10):int((a - oo) * 10)]
                 if len(g) and np.median(g) < 4.0:
@@ -317,13 +328,22 @@ def run(edit_yaml, deliver=False, variant=None):
             st = (src["m1"] - 0.15) if prv else (src["m0"] + 0.2)
             p["still"] = f"hold_{S['id']}_{st - oo:07.2f}.png"; p["still_obs_t"] = st - oo
             holds.append((p["still_obs_t"], p["still"]))
-        # One frame for the whole section (Avery R82: no per-post zooms; he zooms in OBS, and one crop is one fix in Premiere)
-        lv = [p["box"] for p in pieces if p["kind"] == "live"] or [p["box"] for p in pieces]
-        box = S.get("screen_box") or [min(b[0] for b in lv), min(b[1] for b in lv), max(b[2] for b in lv), max(b[3] for b in lv)]
-        for p in pieces: p["box"] = box
-        PA = float(np.clip((box[2] - box[0]) / (box[3] - box[1]), 0.6, 1.35))   # wide screen -> wider panel, no crop
+        # One frame per post (Avery R82): the post's media box, no comments, no zoom past it. Consecutive pieces
+        # showing the same post share the union box, so the panel only changes size when the post changes.
+        groups = []
+        for p in pieces:
+            if groups and (S.get("screen_box") or iou(groups[-1]["box"], p["box"]) > 0.85):   # same layout only: a merged layout drags in comments
+                g = groups[-1]; g["box"] = union(g["box"], p["box"])
+            else:
+                g = dict(box=list(p["box"]), ps=[]); groups.append(g)
+            g["ps"].append(p)
+        for g in groups:
+            box = S.get("screen_box") or g["box"]
+            for p in g["ps"]:
+                p["box"] = box; p["PA"] = float(np.clip((box[2] - box[0]) / (box[3] - box[1]), 0.5, 1.35))
+        PA = max(pieces, key=lambda p: p["m1"] - p["m0"])["PA"]    # handle-card slide on tattoo-only beats
         SECT.append(dict(**S, pieces=pieces, PA=PA))
-        print(f"{S['id']} @{S['handle']}  {sa:.1f}-{sb:.1f}  pieces {len(pieces)}  PA {PA:.2f}  box {box}  "
+        print(f"{S['id']} @{S['handle']}  {sa:.1f}-{sb:.1f}  pieces {len(pieces)}  posts {len(groups)}  "
               f"live {sum(p['m1'] - p['m0'] for p in pieces if p['kind'] == 'live'):.0f}s  "
               f"hold {sum(p['m1'] - p['m0'] for p in pieces if p['kind'] == 'hold'):.0f}s")
 
@@ -588,7 +608,7 @@ def run(edit_yaml, deliver=False, variant=None):
         for g0, g1, p, S in PIECES + [(NB, NB, None, None)]:
             if g0 > t_: trk[1].append(clip(cam, t_, g0, FULLSC[cam]))
             if p is None: break
-            PA = S["PA"]; pr = panel(kind == "T", PA)
+            PA = p["PA"]; pr = panel(kind == "T", PA)
             trk[1].append(clip("BG", g0, g1, full(), name="BACKDROP"))
             trk[2].append(clip("WH", g0, g1, plate(pr, BW), name="BORDER post"))
             trk[3].append(clip("BK", g0, g1, plate(pr), name="MATTE"))
