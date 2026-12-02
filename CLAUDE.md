@@ -23,6 +23,7 @@ Work files (audio caches, frames, reports, draft XML) live in `~/nljbs-work/<dat
 - Artist handles come from the screen (OBS IG header) or transcript, never from memory.
 - Public text (titles, captions, descriptions) in NLJBS voice: casual, shop-floor. Never the word "swag".
 - Publishing is outward-facing: dry run first, Avery confirms before any real upload.
+- YouTube "Shop Talk NN" titles count posting order on the channel, not the R<NN> release number (R85 posted as Shop Talk 82, R82 as 83). Check the channel's latest number before titling.
 - Rella: every post goes in with status PENDING, even when scheduled. A Pale Fire staff member reviews posts before they go live; APPROVED means she signed off, so never set it and never move a post out of it. Never turn on auto-publish.
 
 ## Working together (Avery and Oz)
