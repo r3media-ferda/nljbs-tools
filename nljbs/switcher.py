@@ -563,6 +563,21 @@ def run(edit_yaml, deliver=False, variant=None):
             g0, g1 = max(0, G(p["m0"])), min(NB, G(p["m1"]))
             if g1 > g0: PIECES.append([g0, g1, p, S])
     BW = 6
+    # Two-shot split: vertical cut on whichever guest is talking, like Nick's split (Avery R82); two-shot otherwise.
+    GUEST_W = E.get("guest_cut", 760)
+    guest = {ROLES["left"], ROLES["right"]}
+    talk = [(max(0, G(a)), min(NB, G(b)), who) for a, b, who in runs if who in guest]
+    def cam_cuts(cam, g0, g1):
+        if cam != "AVE" or "AVE" not in E.get("faces", {}):
+            return [(g0, g1, SUBJ[cam])]
+        out, t = [], g0
+        for a, b, who in talk:
+            a, b = max(a, g0), min(b, g1)
+            if b <= a: continue
+            if a > t: out.append((t, a, SUBJ[cam]))
+            out.append((a, b, (E["faces"]["AVE"][who][0], GUEST_W))); t = b
+        if t < g1: out.append((t, g1, SUBJ[cam]))
+        return out
     def build_angle(i):
         kind, cam, geo = ANG[i]
         s, med, vid = seq_shell(f"r{rel}-ang-{i}", f"R{rel} ANG {ANG_NAMES[i]}", NB)
@@ -578,9 +593,12 @@ def run(edit_yaml, deliver=False, variant=None):
             trk[2].append(clip("WH", g0, g1, plate(pr, BW), name="BORDER post"))
             trk[3].append(clip("BK", g0, g1, plate(pr), name="MATTE"))
             if kind == "A":
-                gc, cr = camfit(SUBJ[cam], 40, 180, pr[0] - 70, 870)
-                trk[4].append(clip("WH", g0, g1, plate(cr, BW), name="BORDER cam"))
-                trk[5].append(clip(cam, g0, g1, gc))
+                for h0, h1, subj in cam_cuts(cam, g0, g1):
+                    bw = pr[0] - 70
+                    if subj[1] == GUEST_W: bw = min(bw, 870 * GUEST_W / 1080)   # stay a vertical single, even beside a narrow post
+                    gc, cr = camfit(subj, 40 + (pr[0] - 70 - bw) / 2, 180, bw, 870)
+                    trk[4].append(clip("WH", h0, h1, plate(cr, BW), name="BORDER cam"))
+                    trk[5].append(clip(cam, h0, h1, gc))
             geo2 = fitc(p["box"], PA, pr)
             if p["kind"] == "live": trk[6].append(clip("OBS", g0, g1, geo2))
             else: trk[6].append(clip("H_" + p["still"], g0, g1, geo2, name="HOLD " + p["still"]))
