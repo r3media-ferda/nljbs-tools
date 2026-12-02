@@ -261,4 +261,5 @@ hours_stories:
 # Feed carousels (4:5, 1080x1350), scripts/dayton_loops/carousels.py -> ~/r3-work/dayton/2026-11-20/carousels.
 # Rella: IG post + FB post, PENDING, auto-publish off, noon ET. Captions live in Rella.
 carousels:
-  - {id: CP_GIFT_BOXES, date: 2026-12-03, rella: bd90f9c8-6863-4511-a608-041b2897f152}   # prices from the store's sign
+  - {id: CP_GIFT_BOXES, date: 2026-12-03, rella: bd90f9c8-6863-4511-a608-041b2897f152}   # prices from the store's sign; 5 slides (kettle corn cut)
+  - {id: STOCKING_STUFFERS, date: 2026-12-06, rella: 59595ab3-e7c1-4292-802b-86dc9e0f8203}   # multi-shop, one slide per shop

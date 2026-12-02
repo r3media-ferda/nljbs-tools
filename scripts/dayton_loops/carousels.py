@@ -5,13 +5,17 @@ R = "/Volumes/Extreme SSD/R3 Media/Dayton Market/2026/11.NOV/Visit 2 nov 20/EDIT
 OUT = os.path.expanduser("~/r3-work/dayton/2026-11-20/carousels")
 CAROUSELS = {
     "CP_GIFT_BOXES": ["CHEESEPLACE11.20", "CHEESEPLACE11.20-5", "CHEESEPLACE11.20-2", "CHEESEPLACE11.20-3",
-                      "CHEESEPLACE11.20-6", "CHEESEPLACE11.20-8"],
+                      "CHEESEPLACE11.20-6"],   # kettle corn slide cut (Avery)
+    "STOCKING_STUFFERS": [("allinspired11.20-15", 0.15), "warfelschocolate11.20", "CHEESEPLACE11.20-16",
+                          "GREENHUMMINGBIRD11.20-2", "LANDSCAPESANDMINI11.20keychainphoto", "TIC TAC TOYS/11.20_TTT-23"],
 }
 for name, photos in CAROUSELS.items():
     if sys.argv[1:] and name not in sys.argv[1:]:
         continue
     os.makedirs(f"{OUT}/{name}", exist_ok=True)
     for i, p in enumerate(photos, 1):
-        im = ImageOps.fit(ImageOps.exif_transpose(Image.open(R + p + ".jpg")).convert("RGB"), (1080, 1350))
+        p, cy = p if isinstance(p, tuple) else (p, 0.5)  # cy: vertical crop centre (0.15 keeps the sock's tag)
+        im = ImageOps.fit(ImageOps.exif_transpose(Image.open(R + p + ".jpg")).convert("RGB"), (1080, 1350),
+                          centering=(0.5, cy))
         im.save(f"{OUT}/{name}/{name}_{i:02d}.jpg", quality=92)
     print(name, len(photos), "slides")
