@@ -1,6 +1,7 @@
 # Builds 4:5 looping feed MP4s (+ GIF previews) from still sequences.
-import os, subprocess, tempfile, static_ffmpeg
-from PIL import Image, ImageOps
+import os, subprocess, sys, tempfile, static_ffmpeg
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_style import framed
 static_ffmpeg.add_paths(weak=True)
 R = "/Volumes/Extreme SSD/R3 Media/Dayton Market/2026/11.NOV/Visit 2 nov 20/EDITED/"
 OUT = os.path.expanduser("~/r3-work/dayton/2026-11-20/gifs")
@@ -10,16 +11,13 @@ GIFS = {  # name: (frames, seconds per frame)
   "GH_HATS": (["GREENHUMMINGBIRD11.20-10", "GREENHUMMINGBIRD11.20-11", "GREENHUMMINGBIRD11.20-7"], 0.5),
   "NRL_MERRY": (["nrloft11.20-8", "nrloft11.20-9", "nrloft11.20-10", "nrloft11.20-7", "nrloft11.20-15",
                  "nrloft11.20-17", "nrloft11.20-18"], 0.5),
-  "WARFELS_BAG": (["warfelschocolate11.20-4", "warfelschocolate11.20-5"], 0.6),
+  "WARFELS_BAG": (["warfelschocolate11.20-4", "warfelschocolate11.20-5", "warfelschocolate11.20",
+                   "warfelschocolate11.20-2", "warfelschocolate11.20-9", "warfelschocolate11.20-10"], 0.6),  # + Christmas chocolates (Avery)
   "TTT_MOWER": (["TICTAC11.20", "TICTAC11.20-2", "TICTAC11.20-3"], 0.5),
   "KK_ORNAMENT": (["KAFFEE KLATSCH/11.20_KAFFEE-11", "KAFFEE KLATSCH/11.20_KAFFEE-12", "KAFFEE KLATSCH/11.20_KAFFEE-14"], 0.5),
 }
-def frame(p, cy=0.5):
-    im = ImageOps.exif_transpose(Image.open(R + p + ".jpg")).convert("RGB")
-    if im.width > im.height:  # landscape: fit on a blurred fill, never crop the product
-        bg = ImageOps.fit(im, (W, H)).resize((W // 20, H // 20)).resize((W, H))
-        fg = ImageOps.contain(im, (W, H)); bg.paste(fg, (0, (H - fg.height) // 2)); return bg
-    return ImageOps.fit(im, (W, H), centering=(0.5, cy))
+def frame(p, cy=0.5):  # Canva look: rounded photo on white + shop pin/name (frame_style.py)
+    return framed(R + p + ".jpg", cy)
 for name, (frames, dur, *cy) in GIFS.items():
     with tempfile.TemporaryDirectory() as t:
         lst = []

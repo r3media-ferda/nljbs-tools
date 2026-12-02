@@ -1,6 +1,7 @@
-# 4:5 feed carousel slides (1080x1350) from the EDITED stills, centre crop (checked by eye: no product or sign cut).
+# 4:5 feed carousel slides (1080x1350) from the EDITED stills in the Canva look (frame_style.py); crops checked by eye.
 import os, sys
-from PIL import Image, ImageOps
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_style import framed
 R = "/Volumes/Extreme SSD/R3 Media/Dayton Market/2026/11.NOV/Visit 2 nov 20/EDITED/"
 OUT = os.path.expanduser("~/r3-work/dayton/2026-11-20/carousels")
 CAROUSELS = {
@@ -19,7 +20,5 @@ for name, photos in CAROUSELS.items():
     os.makedirs(f"{OUT}/{name}", exist_ok=True)
     for i, p in enumerate(photos, 1):
         p, cy = p if isinstance(p, tuple) else (p, 0.5)  # cy: vertical crop centre (0.15 keeps the sock's tag)
-        im = ImageOps.fit(ImageOps.exif_transpose(Image.open(R + p + ".jpg")).convert("RGB"), (1080, 1350),
-                          centering=(0.5, cy))
-        im.save(f"{OUT}/{name}/{name}_{i:02d}.jpg", quality=92)
+        framed(R + p + ".jpg", cy).save(f"{OUT}/{name}/{name}_{i:02d}.jpg", quality=92)
     print(name, len(photos), "slides")
