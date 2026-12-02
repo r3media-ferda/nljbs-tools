@@ -320,7 +320,7 @@ def run(edit_yaml, deliver=False, variant=None):
         lv = [p["box"] for p in pieces if p["kind"] == "live"] or [p["box"] for p in pieces]
         box = S.get("screen_box") or [min(b[0] for b in lv), min(b[1] for b in lv), max(b[2] for b in lv), max(b[3] for b in lv)]
         for p in pieces: p["box"] = box
-        PA = float(np.clip((box[2] - box[0]) / (box[3] - box[1]), 0.6, 0.95))
+        PA = float(np.clip((box[2] - box[0]) / (box[3] - box[1]), 0.6, 1.35))   # wide screen -> wider panel, no crop
         SECT.append(dict(**S, pieces=pieces, PA=PA))
         print(f"{S['id']} @{S['handle']}  {sa:.1f}-{sb:.1f}  pieces {len(pieces)}  PA {PA:.2f}  box {box}  "
               f"live {sum(p['m1'] - p['m0'] for p in pieces if p['kind'] == 'live'):.0f}s  "
