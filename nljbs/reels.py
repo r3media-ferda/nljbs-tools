@@ -68,14 +68,15 @@ class Ctx:
         self.W = [dict(w=w["w"], t=w["t0"], end=w["t1"], s=self.CODE[w["spk"]]) for w in raw]
         hold = set(self.E.get("hold_runs", []))
         runs = json.loads((self.work / "screen.json").read_text())
-        for r in runs: r["box"] = (self.E.get("run_boxes") or {}).get(r["k"], r["box"])   # hand-measured boxes win
+        for r in runs:   # hand-measured boxes win, then the whole post (screen.py media box), then the old tattoo box
+            r["box"] = (self.E.get("run_boxes") or {}).get(r["k"]) or r.get("media") or r["box"]
         diff = np.load(self.work / "obs_diff10.npy")
         self.LIVE = []                                            # (OBS a, OBS b, image box)
         prev = None
         for r in runs:
             # tattoo video playing: box measured inside the gap (screen.py), not the previous layout's box
-            gbox = (self.E.get("gap_boxes") or {}).get(r["k"]) or r.get("gap_box") or (prev and prev["box"])
-            measured = (self.E.get("gap_boxes") or {}).get(r["k"]) or r.get("gap_box")
+            gbox = (self.E.get("gap_boxes") or {}).get(r["k"]) or r.get("gap_media") or r.get("gap_box") or (prev and prev["box"])
+            measured = (self.E.get("gap_boxes") or {}).get(r["k"]) or r.get("gap_media") or r.get("gap_box")
             if prev and gbox and (measured or prev["k"] not in hold) and r["a"] - prev["b"] >= 3.0:
                 gseg = diff[int(prev["b"] * 10):int(r["a"] * 10)]
                 if len(gseg) and np.median(gseg) < 4.0:
@@ -442,7 +443,7 @@ def face_shot(C, s, fn):
 
 def tat_shot(C, s, fn):
     x0, y0, x1, y1 = s["box"]; bw, bh = x1 - x0, y1 - y0
-    sc = min(960 / bw, 1180 / bh); fw, fh = ev(bw * sc), ev(bh * sc)      # whole post with air around it (R81)
+    sc = min(1080 / bw, 1500 / bh); fw, fh = ev(bw * sc), ev(bh * sc)     # whole post, as big as the frame allows (Avery R82)
     nf = s["f1"] - s["f0"] + s["xin"]; D = nf * FR
     Z = f"({s['z0']}+({s['z1']}-{s['z0']})*t/{D:.4f})"
     pre = "setpts=PTS-STARTPTS,fps=30000/1001"
@@ -450,7 +451,7 @@ def tat_shot(C, s, fn):
     fc = (f"[0:v]{pre},crop={bw}:{bh}:{x0}:{y0},split[a][b];"
           f"[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,gblur=sigma=40,eq=brightness=-0.28:saturation=0.9[bg];"
           f"[b]scale=w='ceil({fw}*{Z}/2)*2':h='ceil({fh}*{Z}/2)*2':eval=frame:flags=bicubic,crop={fw}:{fh}[fg];"
-          f"[bg][fg]overlay=(W-w)/2:880-h/2,format=yuv420p[v]")
+          f"[bg][fg]overlay=(W-w)/2:900-h/2,format=yuv420p[v]")
     sh([media.FFMPEG, "-v", "error", "-y", "-ss", f"{s['obs']:.3f}", "-i", C.SRC["OBS"],
         "-filter_complex", fc, "-map", "[v]", "-frames:v", str(nf)] + ENC + [fn], "tattoo shot")
 

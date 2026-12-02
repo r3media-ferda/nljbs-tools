@@ -99,8 +99,9 @@ reels:
     title: Five cover-ups in this sleeve
     caption: "@mattdeversontattoo snuck four or five cover-ups into this sleeve. The tongue across the elbow, color broken up by its opposite, packed but readable."
     tags: [matt deverson, mattdeversontattoo, cover up tattoo, tiger tattoo, sleeve tattoo, shop talk, nljbs]
-    red: [FOUR, FIVE, COVER, UPS, SLEEVE, FUCK, OUT, TRICKS, DIAGONAL, TONGUE, ELBOW, CLEVER, PACKED, READABLE, WORKED]
+    red: [SUCKY, TATTOOS, PEOPLE, FOUR, FIVE, COVER, UPS, SLEEVE, FUCK, OUT, TRICKS, DIAGONAL, TONGUE, ELBOW, CLEVER, PACKED, READABLE, WORKED]
     ranges:
+      - [1459.7, Let, 1463.0, people.]     # hook (Avery): loops back from "push it on everybody"
       - [1245.1, I, 1248.9, "fuck?"]
       - [1205.5, "There's", 1207.3, too.]
       - [1212.4, "Yeah,", 1217.0, smart.]
@@ -108,7 +109,7 @@ reels:
       - [1232.8, "That's", 1235.0, readable.]
       - [1238.2, He, 1244.6, well.]
       - [1245.1, I, 1251.5, worked.]
-      - [1450.6, Five, 1453.6, five.]
+      - [1450.6, Five, 1463.0, people.]
   - id: "06"
     slug: mark-bells-mom
     kind: talk
