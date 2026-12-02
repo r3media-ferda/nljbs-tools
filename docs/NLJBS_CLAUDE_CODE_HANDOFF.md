@@ -300,6 +300,8 @@ Also recommended (from the Oct growth audit): end screen over the outro pointing
 
 ## 10. Reels / Shorts (R78 v3 format is locked)
 
+- **Cold opens loop (Avery, R82 review):** never play the hook and then repeat it a few seconds later. When the first range sits inside a later one, `reels.loop_cold_open` drops the repeat and rotates the body so the reel ends on the line that led into the hook, and the loop plays straight back into it. Write ranges the usual way (hook first, then the story); the rotation is automatic.
+
 Avery: "I liked how we ended last week's style." Built from raw footage, not Opus (R77 Opus reels underperformed).
 
 **Content**

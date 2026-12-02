@@ -134,6 +134,24 @@ class Ctx:
 
 
 # ------------------------------------------------------------------ plan (port of plan80r.py)
+def loop_cold_open(rr):
+    """Cold open on the hook, then play it again a few seconds later = redundant (Avery, R82). When the first range sits
+    inside a later one, drop the repeat and rotate the body: hook, what followed it, the later ranges, the earlier ranges,
+    and last what led into it, so the reel ends on the line before the hook and loops straight back into it."""
+    if len(rr) < 2: return rr
+    i0, j0 = rr[0]
+    m = next((k for k in range(1, len(rr)) if rr[k][0] <= i0 and j0 <= rr[k][1]), None)
+    if m is None: return rr
+    im, jm = rr[m]
+    after = [(j0 + 1, jm)] if jm > j0 else []
+    before = [(im, i0 - 1)] if i0 > im else []
+    return [rr[0]] + after + rr[m + 1:] + rr[1:m] + before
+
+
+assert loop_cold_open([(5, 6), (0, 2), (3, 8), (9, 9)]) == [(5, 6), (7, 8), (9, 9), (0, 2), (3, 4)]
+assert loop_cold_open([(5, 6), (0, 2)]) == [(5, 6), (0, 2)]
+
+
 def plan(C, S):
     W = C.W
     if S.get("words"):       # another transcript, e.g. the OBS audio for a trailer the mics only heard through the room
@@ -146,6 +164,7 @@ def plan(C, S):
         if not ci or not cj: raise SystemExit(f"resolve fail {S['id']} {fw}@{t0} / {lw}@{t1}")
         i = min(ci, key=lambda k: abs(W[k]["t"] - t0)); j = min(cj, key=lambda k: abs(W[k]["t"] - t1))
         assert j >= i, (S["id"], fw, lw); rr.append((i, j))
+    rr = loop_cold_open(rr)
     pieces = []
     for i, j in rr:
         st = max(W[i]["t"] - 0.08, (W[i - 1]["end"] + 0.02) if i > 0 else 0)
