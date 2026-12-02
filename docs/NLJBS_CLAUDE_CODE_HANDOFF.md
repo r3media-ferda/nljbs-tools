@@ -214,7 +214,9 @@ The angle set must be generated **from a per-episode cast config** (who's on whi
 - Shot length: median 4.2–6 s.
 
 ### Screen-share layouts (40–84% of runtime)
-- Detect screen states from the OBS rec (2–10 fps frame-diff + image-box detection, `boxdet2.py`). Per-state crop boxes, fixed panel aspect per artist section so the panel never jumps size.
+- Detect screen states from the OBS rec (2–10 fps frame-diff + image-box detection, `boxdet2.py`). Detection decides live vs hold; the crop is **one fixed OBS box per artist section** (union of the detected boxes, or `screen_box` in the edit yaml) and a fixed panel aspect, per artist section so the panel never jumps size.
+- **No auto zooms on the tattoo (Avery, R82).** Avery does the zooming in OBS while recording. Per-post crops guessed wrong as often as right, confused viewers, and left him a different crop on every clip when he wanted to restyle the panel. Same crop for every piece in a section.
+- Handle card crop (`card.avatar`) must cover the whole handle with margin. Check the card PNG before delivering (R82 cut "jamestex" off at the x).
 - **Splits dominate** in Avery's edits (~78% of screen time). Tattoo-only is short beats and **centered** (panel x = 960 ± PW/2, handle card slides with it). PiP layouts basically never.
 - **Never drop to camera on scrolls/swipes/loading/pop-ups.** Hold a still of the last stable frame (`holds/`) in the same panel geometry. Sustained motion ≥ 3 s inside a carousel = tattoo video, play it live.
 - Split panel: post panel right-aligned at x1880, y180–1050 (870 tall); camera box left, vertically centered.

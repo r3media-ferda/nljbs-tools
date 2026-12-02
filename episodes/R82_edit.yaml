@@ -40,7 +40,7 @@ cuts:
 
 sections:
   - {id: S1, a: 507.90, b: 834.60, handle: tacojoetaco, card: {run: 25, avatar: [340, 872, 540, 918]}}            # Nick's pick
-  - {id: S2, a: 834.60, b: 1062.80, handle: jamestex, card: {run: 56, avatar: [1005, 108, 1122, 158]}}           # AC's pick
+  - {id: S2, a: 834.60, b: 1062.80, handle: jamestex, card: {run: 56, avatar: [1005, 108, 1195, 158]}}           # AC's pick
   - {id: S3, a: 1062.80, b: 1273.60, handle: mattdeversontattoo, card: {run: 87, avatar: [1305, 130, 1565, 198]}}  # Porter's pick, shown in DMs
 hold_runs: [22, 27, 29, 39, 44, 45, 46, 47]   # black loading frames, Taco Joe profile + grids -> hold the last good post
 tattoo_only: []

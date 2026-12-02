@@ -316,10 +316,13 @@ def run(edit_yaml, deliver=False, variant=None):
             st = (src["m1"] - 0.15) if prv else (src["m0"] + 0.2)
             p["still"] = f"hold_{S['id']}_{st - oo:07.2f}.png"; p["still_obs_t"] = st - oo
             holds.append((p["still_obs_t"], p["still"]))
-        asp = [(p["box"][2] - p["box"][0]) / (p["box"][3] - p["box"][1]) for p in pieces if p["kind"] == "live"]
-        PA = float(np.clip(np.median(asp) if asp else 0.8, 0.6, 0.95))
+        # One frame for the whole section (Avery R82: no per-post zooms; he zooms in OBS, and one crop is one fix in Premiere)
+        lv = [p["box"] for p in pieces if p["kind"] == "live"] or [p["box"] for p in pieces]
+        box = S.get("screen_box") or [min(b[0] for b in lv), min(b[1] for b in lv), max(b[2] for b in lv), max(b[3] for b in lv)]
+        for p in pieces: p["box"] = box
+        PA = float(np.clip((box[2] - box[0]) / (box[3] - box[1]), 0.6, 0.95))
         SECT.append(dict(**S, pieces=pieces, PA=PA))
-        print(f"{S['id']} @{S['handle']}  {sa:.1f}-{sb:.1f}  pieces {len(pieces)}  PA {PA:.2f}  "
+        print(f"{S['id']} @{S['handle']}  {sa:.1f}-{sb:.1f}  pieces {len(pieces)}  PA {PA:.2f}  box {box}  "
               f"live {sum(p['m1'] - p['m0'] for p in pieces if p['kind'] == 'live'):.0f}s  "
               f"hold {sum(p['m1'] - p['m0'] for p in pieces if p['kind'] == 'hold'):.0f}s")
 
