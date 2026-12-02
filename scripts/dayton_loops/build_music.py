@@ -19,11 +19,15 @@ PLAN = {  # name: (track, start s (snapped to a downbeat), beats per frame, tota
   "TTT_MOWER":    (GIFT, 22.0, 1, 16),
   "KK_ORNAMENT":  (LIST, 34.6, 1, 16),
 }
-out = Path(__file__).parent
+out = Path(OUT)  # the r3-work gifs folder, set in build_gifs.py
 for name, (track, start, per, total) in PLAN.items():
+    if sys.argv[1:] and name not in sys.argv[1:]:
+        continue
     bj = json.load(open(REPO / f"beats/ES_{track}.beats.json"))
     t0 = min(bj["downbeats"], key=lambda d: abs(d - start))
-    beats = [b for b in bj["beats"] if b >= t0 - 0.01][: total + 1]
+    # fixed grid from the downbeat: the tracker adds false beats 0.08 s off the real ones (NRL hitch);
+    # shortcut: assumes a steady tempo, fine for these library tracks, re-check if a track drifts
+    beats = [t0 + k * 60 / bj["bpm"] for k in range(total + 1)]
     frames = GIFS[name][0]
     cy = GIFS[name][2:] if len(GIFS[name]) > 2 else ()
     with tempfile.TemporaryDirectory() as t:

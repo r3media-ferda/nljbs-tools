@@ -8,7 +8,8 @@ W, H = 1080, 1350
 GIFS = {  # name: (frames, seconds per frame)
   "AI_SOCK_SWAP": (["allinspired11.20-13", "allinspired11.20-14", "allinspired11.20-15"], 0.5, 0.15),
   "GH_HATS": (["GREENHUMMINGBIRD11.20-10", "GREENHUMMINGBIRD11.20-11", "GREENHUMMINGBIRD11.20-7"], 0.5),
-  "NRL_MERRY": (["nrloft11.20-8", "nrloft11.20-9", "nrloft11.20-10"], 0.5),
+  "NRL_MERRY": (["nrloft11.20-8", "nrloft11.20-9", "nrloft11.20-10", "nrloft11.20-7", "nrloft11.20-15",
+                 "nrloft11.20-17", "nrloft11.20-18"], 0.5),
   "WARFELS_BAG": (["warfelschocolate11.20-4", "warfelschocolate11.20-5"], 0.6),
   "TTT_MOWER": (["TICTAC11.20", "TICTAC11.20-2", "TICTAC11.20-3"], 0.5),
   "KK_ORNAMENT": (["KAFFEE KLATSCH/11.20_KAFFEE-11", "KAFFEE KLATSCH/11.20_KAFFEE-12", "KAFFEE KLATSCH/11.20_KAFFEE-14"], 0.5),
