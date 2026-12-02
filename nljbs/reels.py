@@ -606,7 +606,7 @@ def run(reels_yaml, ids=None, deliver=False, only_verify=False):
               f"{v['lufs']} LUFS  TP {v['tp']}  {'OK' if v['ok'] else 'CHECK'}", flush=True)
     write_docs(C, results)
     if deliver:
-        dst = C.rec / C.out.name
+        dst = C.rec / f"R{C.rel}_POST" / C.out.name; dst.parent.mkdir(exist_ok=True)   # tidy layout
         if dst.exists(): raise SystemExit(f"{dst} exists on the drive (never overwrite)")
         shutil.copytree(C.out, dst, ignore=shutil.ignore_patterns("_*"))
         bad = [p.name for p in C.out.iterdir() if not p.name.startswith("_") and not filecmp.cmp(p, dst / p.name, shallow=False)]

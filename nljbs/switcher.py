@@ -13,6 +13,7 @@ import copy
 import json
 import math
 import os
+import re
 import subprocess
 from collections import Counter
 from pathlib import Path
@@ -870,3 +871,5 @@ def deliver_files(xml_path, plates, rec):
     if bad or not filecmp.cmp(xml_path, dst_x, shallow=False):
         raise SystemExit(f"Copy verify FAILED: {bad}")
     print(f"Delivered: {dst_x}\n           {dst_pl}/ ({sum(1 for _ in dst_pl.rglob('*.png'))} png)")
+    from . import tidy
+    tidy.supersede(rec, int(re.search(r"_R(\d+)_SWITCHER", xml_path.name).group(1)))   # only the new XML stays on top

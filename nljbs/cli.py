@@ -27,6 +27,11 @@ def main():
     sw.add_argument("--deliver", action="store_true", help="copy XML + plates to the recording folder (new names only)")
     sw.add_argument("--variant", help="name suffix, e.g. GRADED -> ..._SWITCHER_GRADED.xml")
 
+    ti = sub.add_parser("tidy", help="one current switcher XML, posting files in R<NN>_POST, purge after posting")
+    ti.add_argument("edit")
+    ti.add_argument("--apply", action="store_true", help="make the moves (nothing is deleted)")
+    ti.add_argument("--purge", action="store_true", help="permanently delete _to_delete/ and local caches (after posting)")
+
     li = sub.add_parser("lint", help="check an xmeml against the Premiere invariants")
     li.add_argument("xml")
 
@@ -61,6 +66,9 @@ def main():
         from . import luts
         luts.run(a.edit, deliver_dir=a.deliver)
         return
+    if a.cmd == "tidy":
+        from . import tidy
+        tidy.run(a.edit, apply=a.apply, purge=a.purge)
     if a.cmd == "grade":
         from . import grade
         grade.run(a.edit, deliver=a.deliver, only=a.only)
