@@ -44,11 +44,13 @@ Two people, two Macs, one repo: `github.com/r3media-ferda/nljbs-tools`.
 - `nljbs/sync.py` envelope sync (coarse 10 ms / fine 1 ms / drift 0.5 ms), xmeml writer, re-measure from written XML
 - `nljbs/transcribe.py` Parakeet (sherpa-onnx, model in `~/nljbs-work/models/`) -> `words.json`, `transcript.txt`, `levels.npy`
 - `nljbs/screen.py` OBS stable screen states + IG image boxes (letterbox-trimmed) -> `screen.json`, review sheets
+- `nljbs/grade.py` pre-grades cameras from `_luts` cubes -> `<stem>_GRADED.mp4`
 - `nljbs/switcher.py` full auto edit from `episodes/R<NN>_edit.yaml` (sections, handles, cold open, cuts, image slots) using the last finished edit as template
 - `nljbs/lint.py` xmeml invariant checks; `nljbs/render_check.py` composites frames from any XML for a visual check
 - `episodes/` per-episode edit configs (times are mic-timeline seconds)
 
-Weekly order: `probe` -> `sync --deliver` -> `transcribe` -> `screen` -> write `episodes/R<NN>_edit.yaml` -> `switcher` -> render-check + `lint` -> `switcher --deliver`.
+Weekly order: `probe` -> `sync --deliver` -> `transcribe` -> `screen` -> write `episodes/R<NN>_edit.yaml` -> `grade --deliver` -> `switcher` -> render-check + `lint` -> `switcher --deliver`.
+- `grade` bakes each camera through Avery's cube in `WORKING SHOP TALM FILES/_luts` (`SHOPTALK_AVE_*`, `SHOPTALK_093A_*`, `SHOPTALK_SONY_*`, picked by camera kind) into `<stem>_GRADED.mp4`; the switcher uses the graded files by default (`grade: use_graded: false` for raw). To change a look, Avery swaps the cube in `_luts`.
 - `legacy/` read-only copies of the R77-R80 scripts from the drive (several hard-code old VM paths under `/mnt/user-data/uploads`)
 
 ### Client shorts (`palefire`, Pale Fire and similar clients)

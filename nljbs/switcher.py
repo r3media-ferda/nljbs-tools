@@ -238,17 +238,18 @@ def run(edit_yaml, deliver=False, variant=None):
             k = {"AVE": "093A", "093A": "AVE"}.get(k, k)
         SRC[k] = c["file"]
     SRC["OBS"] = ep["obs"][0]
-    graded = (E.get("grade") or {}).get("use_graded")
+    graded = (E.get("grade") or {}).get("use_graded", True)    # default: pre-graded cameras (Avery, R82)
     for k, p in SRC.items():
         fn = Path(p).name; s = probe["sources"][fn]; v = s["video"]
         OFF[k] = rep[fn]["xml_offset_s"]                  # offsets measured on the originals
         tb, ntsc = media.xml_rate(v["fps"])
         NATIVE[k] = (tb, "TRUE" if ntsc else "FALSE", int(round(s["duration"] * v["fps"])))
         FILES[k] = p
-        if graded and Path(p).stem in E["grade"]["cameras"]:
+        if graded and k != "OBS":
             gp = Path(p).with_name(Path(p).stem + "_GRADED.mp4")   # same frames + rate as the original
             if not gp.exists():
-                raise SystemExit(f"{gp.name} not on the drive yet: run `nljbs grade --deliver` first")
+                raise SystemExit(f"{gp.name} not on the drive yet: run `nljbs grade --deliver` first "
+                                 "(or set grade: use_graded: false for raw cameras)")
             FILES[k] = str(gp)
     mic_dur = min(m["duration"] for m in probe["mics"].values())
     MICS = []

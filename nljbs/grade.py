@@ -1,6 +1,7 @@
 """`nljbs grade <edit.yaml>`: bake each camera's color into a graded copy so the XML arrives colored.
 
-Per camera (edit config `grade:`): Canon LUT via lut3d (+ finish), or a plain filter chain for the Sony.
+Per camera: Avery's finished cube from `_luts` on the drive, picked by camera kind (AVE / 093A / SONY in the
+file name). Falls back to the edit config `grade:` chain when the folder has no cube for that camera.
 Encode: Apple VideoToolbox HEVC 10-bit, Rec.709 tagged, limited range; same frame rate and frame count as
 the source, so every offset from sync stays valid. Audio re-encoded to AAC for scratch reference.
 Render to ~/nljbs-work, verify (frame count + pixel match against the look), then copy to the drive under a
@@ -27,6 +28,15 @@ def chain(g, lut_root):
     return ",".join(parts) or "null"
 
 
+LUTS = Path("/Volumes/NLJBS Drive/WORKING SHOP TALM FILES/_luts")   # Avery's finished per-camera cubes
+TAG = {"ave": "AVE", "093a": "093A", "wide": "SONY"}                  # probe camera kind -> SHOPTALK_<TAG>_*.cube
+
+
+def cube_for(kind, luts=LUTS):
+    hits = sorted(luts.glob(f"SHOPTALK_{TAG.get(kind, '?')}_*.cube"))
+    return hits[0] if hits else None
+
+
 def frame(src, t, vf):
     raw = subprocess.run([media.FFMPEG, "-v", "error", "-ss", f"{t:.3f}", "-i", str(src), "-frames:v", "1",
                           "-vf", f"{vf},scale=480:270", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
@@ -47,12 +57,20 @@ def run(edit_yaml, deliver=False, only=None):
     ep = yaml.safe_load(Path(os.path.expanduser(E["episode"])).read_text())
     work = Path(ep["work_dir"]) / "graded"; work.mkdir(exist_ok=True)
     rec = Path(ep["recording_folder"])
-    G = E["grade"]; lut_root = G["lut_root"]
-    cams = {Path(c["file"]).stem: c["file"] for c in ep["cameras"]}
-    for stem, g in G["cameras"].items():
+    G = E.get("grade") or {}
+    for c in ep["cameras"]:
+        src = Path(c["file"]); stem = src.stem
         if only and stem not in only:
             continue
-        src = Path(cams[stem]); out = work / f"{stem}_GRADED.mp4"; vf = chain(g, lut_root)
+        cube = cube_for(c["kind"])          # the _luts folder wins; the edit yaml chain is the fallback
+        if cube:
+            vf = f"lut3d=file='{cube}':interp=tetrahedral"
+        elif stem in G.get("cameras", {}):
+            vf = chain(G["cameras"][stem], G["lut_root"])
+        else:
+            print(f"  {src.name}: no SHOPTALK_{TAG.get(c['kind'], '?')}_*.cube in {LUTS}, skipped"); continue
+        print(f"{src.name} <- {cube.name if cube else 'edit yaml chain'}", flush=True)
+        out = work / f"{stem}_GRADED.mp4"
         if not out.exists():
             fps = media.summarize(src)["video"]["fps"]
             br = "60M" if fps > 60 else "45M"
