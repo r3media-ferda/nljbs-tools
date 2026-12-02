@@ -238,3 +238,15 @@ reels:
          {broll: [[RB_GIVEAWAY, 0.2, 1.0, 8.2, 0.6]]}]   #   Oz's Canva card, held under the whole raffle line
       - [C0032, 24.67, 27.05, end]     # Come visit Redbanks this holiday season.
 
+
+# ---------------------------------------------------------------- Feed loops (photo stop-motion, 4:5)
+# Built 2026-12-02 by scripts/dayton_loops/build_music.py from the EDITED stills: frames change on the beat of a
+# holiday track from the library, exported at -14 LUFS / 1080x1350. Files: ~/r3-work/dayton/2026-11-20/gifs/*_MUSIC.mp4.
+# Rella: IG reel + FB reel, PENDING, auto-publish off, noon ET. Captions live in Rella.
+feed_loops:
+  - {id: AI_SOCK_SWAP, date: 2026-12-05, rella: 4d2bac13-f008-46b1-8c0e-a7231934c593, music: Gift-Wrapping Workshop}
+  - {id: KK_ORNAMENT,  date: 2026-12-09, rella: 818d3c16-fd41-4013-b6fe-685c56f81e1c, music: Nothing on My Christmas List but You}
+  - {id: NRL_MERRY,    date: 2026-12-10, rella: 25ed9d7d-753d-452f-8d99-4bf9c0db5faf, music: Nothing on My Christmas List but You}
+  - {id: GH_HATS,      date: 2026-12-15, rella: ebcc1cf6-e1e5-4130-b36c-dee18a85359f, music: Deck the Halls}
+  - {id: TTT_MOWER,    date: 2026-12-17, rella: ac4f113a-d3c3-4b2f-add5-e785b2cd759d, music: Gift-Wrapping Workshop}
+  - {id: WARFELS_BAG,  date: 2026-12-18, rella: 55d9ee63-e987-48d9-b754-879618e0d15e, music: Everyone Wants Home For Christmas}
