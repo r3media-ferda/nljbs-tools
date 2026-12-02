@@ -246,7 +246,14 @@ reels:
 feed_loops:
   - {id: AI_SOCK_SWAP, date: 2026-12-05, rella: 4d2bac13-f008-46b1-8c0e-a7231934c593, music: Gift-Wrapping Workshop}
   - {id: KK_ORNAMENT,  date: 2026-12-09, rella: 818d3c16-fd41-4013-b6fe-685c56f81e1c, music: Nothing on My Christmas List but You}
-  - {id: NRL_MERRY,    date: 2026-12-10, rella: 25ed9d7d-753d-452f-8d99-4bf9c0db5faf, music: Nothing on My Christmas List but You}
+  - {id: NRL_MERRY,    date: 2026-12-10, rella: 25ed9d7d-753d-452f-8d99-4bf9c0db5faf, music: Nothing on My Christmas List but You}  # v2: 7 sweaters, hitch fixed
   - {id: GH_HATS,      date: 2026-12-15, rella: ebcc1cf6-e1e5-4130-b36c-dee18a85359f, music: Deck the Halls}
   - {id: TTT_MOWER,    date: 2026-12-17, rella: ac4f113a-d3c3-4b2f-add5-e785b2cd759d, music: Gift-Wrapping Workshop}
   - {id: WARFELS_BAG,  date: 2026-12-18, rella: 55d9ee63-e987-48d9-b754-879618e0d15e, music: Everyone Wants Home For Christmas}
+
+# Holiday-hours story cards (1080x1920), scripts/dayton_loops/hours_cards.py -> ~/r3-work/dayton/2026-11-20/stories.
+# Rella: IG story + FB story, PENDING, auto-publish off, 9am ET.
+hours_stories:
+  - {date: 2026-12-08, bg: Zola's wreath,             rella: da65a5cb-baed-47b3-b3be-a5788610a302}
+  - {date: 2026-12-15, bg: All Inspired tree,         rella: 04187682-8561-4c52-8100-9a07e8558fd2}
+  - {date: 2026-12-22, bg: Kaffee Klatsch ornaments,  rella: 8a4c3445-9dad-42c2-a068-3f77bea125b7}
