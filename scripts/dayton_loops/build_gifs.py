@@ -1,11 +1,12 @@
-# Builds 4:5 looping feed MP4s (+ GIF previews) from still sequences.
+# Builds 9:16 full-screen photo loops (Reels) from still sequences; Rella crops anything else to 9:16 (Oz, 2026-12-02).
 import os, subprocess, sys, tempfile, static_ffmpeg
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from frame_style import framed
+from PIL import Image, ImageOps
 static_ffmpeg.add_paths(weak=True)
 R = "/Volumes/Extreme SSD/R3 Media/Dayton Market/2026/11.NOV/Visit 2 nov 20/EDITED/"
 OUT = os.path.expanduser("~/r3-work/dayton/2026-11-20/gifs")
-W, H = 1080, 1350
+W, H = 1080, 1920
+CX = {"TICTAC11.20": 0.3, "warfelschocolate11.20": 0.45, "warfelschocolate11.20-2": 0.35}  # sideways crop, checked by eye
 GIFS = {  # name: (frames, seconds per frame)
   "AI_SOCK_SWAP": (["allinspired11.20-13", "allinspired11.20-14", "allinspired11.20-15"], 0.5, 0.15),
   "GH_HATS": (["GREENHUMMINGBIRD11.20-10", "GREENHUMMINGBIRD11.20-11", "GREENHUMMINGBIRD11.20-7"], 0.5),
@@ -16,8 +17,8 @@ GIFS = {  # name: (frames, seconds per frame)
   "TTT_MOWER": (["TICTAC11.20", "TICTAC11.20-2", "TICTAC11.20-3"], 0.5),
   "KK_ORNAMENT": (["KAFFEE KLATSCH/11.20_KAFFEE-11", "KAFFEE KLATSCH/11.20_KAFFEE-12", "KAFFEE KLATSCH/11.20_KAFFEE-14"], 0.5),
 }
-def frame(p, cy=0.5):  # Canva look: rounded photo on white + shop pin/name (frame_style.py)
-    return framed(R + p + ".jpg", cy)
+def frame(p, cy=0.5):  # full bleed: the shop is named in the caption, and Reels UI covers the bottom
+    return ImageOps.fit(ImageOps.exif_transpose(Image.open(R + p + ".jpg")).convert("RGB"), (W, H), centering=(CX.get(p, 0.5), cy))
 for name, (frames, dur, *cy) in GIFS.items():
     with tempfile.TemporaryDirectory() as t:
         lst = []

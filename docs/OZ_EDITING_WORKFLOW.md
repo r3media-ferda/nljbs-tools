@@ -187,6 +187,13 @@ In Oz's words:
   - Media-day camera: Sony, S-Log3, 1080p at 119.88 fps, shot vertical with no rotation tag (`rotate: -90`), files in `VIDEO/1_raw` (`clips: 1_raw`). LUT #1 graded the Nov 20 shoot best.
   - Music: `music_dir:` points at Oz's Epidemic downloads, `/Volumes/2026-27/!ASSETS/EPIDEMIC SOUND/Epidemic Sound/Music`. Get beats by symlinking the picks into `<work>/music_src` and running `python3.15 palefire/beats_worker.py <ffmpeg> <work>/music_src <work>/music`.
   - Every b-roll clip from that shoot needs checking for focus: C0031 (cheesecake bites) is soft all the way through.
+- **Photo posts and photo loops (Oz's notes on the December batch, 2026-12-02):**
+  - Feed photos use the Canva look from "Dayton Posts November 2026": rounded photo on white, map pin + shop name underneath (`scripts/dayton_loops/frame_style.py`). Oz recrops and fixes spacing in Canva, so photo posts should end up in Canva, not only as flat JPGs.
+  - Keep the pin close to the shop name. The old Zolas label had a wide gap; Oz flagged it.
+  - Anything posted as a Reel must be 9:16. Rella crops a 4:5 video to 9:16 and cuts off the sides, labels included.
+  - Captions stay short, like past posts: hook line, one or two sentences, a question, the pin line. No long per-shop lists.
+  - Facebook: Oz duplicates each post as a separate Facebook post so he can tag the shops in the caption.
+  - Zola's has better photos than the ones Claude picked for the snowmen and decor carousels. Ask Oz which ones before using Zola's shots.
 
 ### Pale Fire
 

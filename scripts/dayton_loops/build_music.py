@@ -1,11 +1,10 @@
-# Beat-timed 4:5 feed loops with holiday music. Frames change on the track's beats; exported at -14 LUFS.
+# Beat-timed 9:16 Reels loops with holiday music. Frames change on the track's beats; exported at -14 LUFS.
 import json, subprocess, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 exec(open(Path(__file__).with_name("build_gifs.py")).read().split("for name, (frames")[0])  # R, GIFS, frame()
 from palefire import social
 from nljbs import media
-social.SPEC.update(width=1080, height=1350)  # feed 4:5, not the 9:16 Reels default
 REPO = Path(__file__).resolve().parents[2] / "music"
 LIB = Path("/Volumes/Extreme SSD/MUSIC LIBRARY/holiday")
 DECK, GIFT = "Deck the Halls (Instrumental Version) - Jordin Sparks", "Gift-Wrapping Workshop - Arthur Benson"
