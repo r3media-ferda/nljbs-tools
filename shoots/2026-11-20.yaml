@@ -257,3 +257,8 @@ hours_stories:
   - {date: 2026-12-08, bg: Zola's wreath,             rella: da65a5cb-baed-47b3-b3be-a5788610a302}
   - {date: 2026-12-15, bg: All Inspired tree,         rella: 04187682-8561-4c52-8100-9a07e8558fd2}
   - {date: 2026-12-22, bg: Kaffee Klatsch ornaments,  rella: 8a4c3445-9dad-42c2-a068-3f77bea125b7}
+
+# Feed carousels (4:5, 1080x1350), scripts/dayton_loops/carousels.py -> ~/r3-work/dayton/2026-11-20/carousels.
+# Rella: IG post + FB post, PENDING, auto-publish off, noon ET. Captions live in Rella.
+carousels:
+  - {id: CP_GIFT_BOXES, date: 2026-12-03, rella: bd90f9c8-6863-4511-a608-041b2897f152}   # prices from the store's sign
