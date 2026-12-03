@@ -66,6 +66,13 @@ Work files live in `~/r3-work/palefire/<slug>/`. Style rules: `docs/R3_SHORT_FOR
 
 Order: `probe` -> `transcribe` + `beats` -> write `shoots/<date>.yaml` -> `cut --preview` -> Avery reviews -> `<id>_FINAL.mp4` -> `social` -> Rella draft as PENDING, `serve`, attach -> the client's reviewer approves; people schedule and turn on auto-publish. Save each reel's caption and Rella content ID in its shoot plan.
 
+### School portraits (`vvp`, Valley View Portraits)
+
+Jobs live in `/Volumes/Photo Drive/Valley View Portraits /2026/Schools/<date> <school>/` (`RAW` = camera JPEGs, never RAW files; `CROPPED/Batch 1` = Pixnub Face Crop; upload folders per gallery). Work files go in `~/r3-work/<job>/`, never on the drive. The student barcode lives in EXIF Copyright and must survive every step. Student photos stay on our Macs: measure them with scripts, don't view them unless Avery asks.
+
+- `vvp/backdrop.py` (`python -m vvp.backdrop <cropped> <out> [--reference ...]`) matches the backdrop across cameras (grouped by 4-char file prefix) with an on-device Apple Vision person mask (`vvp/personmask.swift`, compiled to `~/r3-work/vvp-bin/`): one color fix per camera, one brightness fix per photo, person untouched. Same body, lens, Kelvin and grey card on every camera, so the differences come from the backdrops themselves; a big per-camera color fix gets flagged, since a school can use a different backdrop on purpose.
+- Pixnub has no command line: its settings are `~/Library/Application Support/Pixnub/FaceCrop/file-selections.json`; launch with `--remote-debugging-port` and click `#runBatchBtn` over DevTools. Output lands in `<save folder>/Batch N/` with `faceDetectionFailures.txt`.
+
 ## Validation
 
 R80 AVE14202: hand-built offset -40.9585 s, `measure()` gives -40.9561 s mid-run, drift 9.6 ms. Re-run this when changing `sync.py`.
