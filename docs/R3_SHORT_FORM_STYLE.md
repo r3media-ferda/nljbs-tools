@@ -86,4 +86,4 @@ Music sits about 3.7 dB down the whole way (level 0.65), re-edited with two cros
 
 ### Speech-driven series (Nov 11 blindfold tasting)
 
-One video per taster. Captions, a punch-in on each guess, whole sentences, and a hold on the reveal reaction. A running score counter ("n/3" with three dots that turn green or red) updates on each reveal. Cold-open on the strongest line. Beer names, as written on the glasses: Negative Boogie, Hazy Bayse, Boogie Nights; Simple Man is also on tap. Canon Log footage needs the C-Log3 LUT before anything else (see `palefire probe`).
+One video per taster. Captions, a punch-in on each guess, whole sentences, and a hold on the reveal reaction. A running score counter ("n/3" with three dots that turn green or red) updates on each reveal. Cold-open on the strongest line. Beer names, as written on the glasses: Negative Boogie, Hazy Basye (the handle spells it this way), Boogie Nights; Simple Man is also on tap. Canon Log footage needs the C-Log3 LUT before anything else (see `palefire probe`).

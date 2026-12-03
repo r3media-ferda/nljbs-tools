@@ -24,7 +24,8 @@ snap_window: 0.30                                          # move a cut up to th
 # caption spellings: beer names as written on the glasses (Avery, 2026-11-19), plus ASR slips
 fix:
   negative boogie: Negative Boogie
-  hazy baisy: Hazy Bayse
+  hazy baisy: Hazy Basye
+  hazy bayse: Hazy Basye
   boogie nights: Boogie Nights
   boogie knights: Boogie Nights
   simple man: Simple Man
@@ -45,7 +46,7 @@ reels:
     caption: |
       Can a brewer pick his own beers blindfolded? 🙈🍺
 
-      Isaac took on our blind taste test: three IPAs, one bandana, zero peeking. Negative Boogie ✅ Hazy Bayse ✅ and then the palate called it a day. 2 out of 3 ain't bad.
+      Isaac took on our blind taste test: three IPAs, one bandana, zero peeking. Negative Boogie ✅ Hazy Basye ✅ and then the palate called it a day. 2 out of 3 ain't bad.
 
       Think you could beat him? 👇
     rella: {space: Pale Fire Brewing - Harrisonburg, content_id: caa87af2-d13f-46b1-a5ab-4461fec09add, platforms: [instagram reel, facebook reel]}
@@ -57,7 +58,7 @@ reels:
     # "Two for three", "No". Each reveal is now Isaac's silent reaction with the counter flipping.
     score:
       - [5, 50.64, right]       # Negative Boogie (Avery's "Let's go", muted)
-      - [7, 91.88, right]       # Hazy Bayse (Avery's "Yes, sir", muted)
+      - [7, 91.88, right]       # Hazy Basye (Avery's "Yes, sir", muted)
       - [11, 140.68, wrong]     # guessed Simple Man (Avery's "No", muted)
     segments:
       - [093A7673,   4.90,   6.96, talk]    # OPEN: I'm Isaac and I'm a brewer here at Pale Fire. (Avery, v4: no repeated hook)
@@ -66,7 +67,7 @@ reels:
       - [093A7673,  40.73,  41.67, talk]    # Oh man.
       - [093A7673,  47.93,  48.65, punch]   # Is that Negative Boogie?
       - [093A7673,  50.45,  51.65, react]   # reveal: right
-      - [093A7673,  88.29,  89.21, punch]   # Hazy Bayse?
+      - [093A7673,  88.29,  89.21, punch]   # Hazy Basye?
       - [093A7673,  91.70,  92.90, react]   # reveal: right
       - [093A7673, 118.20, 119.90, talk]    # Oh, that tastes familiar.
       - [093A7673, 126.00, 131.00, talk]    # dang it, it hits a sense memory and no names are coming to mind.

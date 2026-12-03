@@ -46,7 +46,7 @@ def main():
     s.add_argument("ids", nargs="*", help="reel ids (default all), or more .mp4 files")
     s.add_argument("--out", help="where MP4 inputs' _SOCIAL files go (default ~/r3-work/social)")
 
-    v = sub.add_parser("serve", help="short-lived public links (Cloudflare quick tunnel) for Rella to import videos")
+    v = sub.add_parser("serve", help="short-lived public links (Cloudflare quick tunnel) for Rella to import videos and images")
     v.add_argument("files", nargs="+")
     v.add_argument("--minutes", type=float, default=10, help="close after this long (default 10)")
 

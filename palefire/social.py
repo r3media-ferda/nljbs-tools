@@ -1,7 +1,7 @@
 """Social delivery for finished reels: a platform-safe export, and a short-lived public link for Rella to fetch.
 
 `palefire social <plan> [ids]`  -> <id>_SOCIAL.mp4 next to <id>_FINAL.mp4, checked against SPEC.
-`palefire serve <file>...`      -> public https links for Rella's attach_rella_media_to_content, then shuts down.
+`palefire serve <file>...`      -> public https links (reels and still images) for Rella's attach_rella_media_to_content.
 
 Specs (Meta developer docs, checked 2026-11-20):
   Instagram Reels (IG User Media): H.264/HEVC, progressive, closed GOP, 4:2:0, 23-60 fps, video VBR <= 25 Mbps,
@@ -131,7 +131,8 @@ def check(path):
     if head.find(b"moov") < 0 or (0 <= head.find(b"mdat") < head.find(b"moov")):
         bad.append("moov atom not at the front")
     lu = loudness(path) if a is not None else None
-    if lu and abs(lu["I"] - SPEC["lufs"]) > SPEC["lufs_tol"]:
+    # a fully silent track (loops that get music added in the app) measures -inf and passes
+    if lu and lu["I"] != float("-inf") and abs(lu["I"] - SPEC["lufs"]) > SPEC["lufs_tol"]:
         bad.append(f"loudness {lu['I']:.1f} LUFS (want {SPEC['lufs']:.0f} ±{SPEC['lufs_tol']:.0f})")
     if lu and lu["TP"] > SPEC["tp_max"]:
         bad.append(f"true peak {lu['TP']:+.1f} dBTP (cap {SPEC['tp_max']:.0f})")
@@ -203,7 +204,7 @@ def _head_ok(url, size, timeout=20, doh=False):
     head = r.stdout.lower()
     status = head.split("\n", 1)[0].split()
     return (len(status) > 1 and status[1] == "200" and f"content-length: {size}" in head
-            and "content-type: video/" in head)
+            and ("content-type: video/" in head or "content-type: image/" in head))
 
 
 def serve(files, minutes=10):
@@ -213,7 +214,7 @@ def serve(files, minutes=10):
     for f in files:
         if not f.is_file():
             raise SystemExit(f"{f}: not a file")
-        bad, _ = check(f)
+        bad = check(f)[0] if f.suffix.lower() in (".mp4", ".mov") else None  # stills (carousel images) skip the reel spec
         if bad:
             raise SystemExit(f"{f.name} fails the social spec ({'; '.join(bad)}); run `palefire social` first")
     root = Path(tempfile.mkdtemp(prefix="palefire_serve_"))
