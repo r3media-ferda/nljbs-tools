@@ -1,0 +1,73 @@
+# Pale Fire photo posts and stop-motion loops, made 2026-12-03 from Avery's edited stills. NOT a cut plan: don't run
+# `palefire cut` on it. It records what went into Rella, and the music: lines feed `palefire music pick` usage.
+#
+# Sources:  HBG   = /Volumes/This PC/11.11 HARRISONBURG MEDIA DAY/11.11_PF-MediaDay-<n>.jpg (Nov 11)
+#           Basye = .../PALE FIRE/2026/NOVEMBER/November 19th BAYSE /EDITED/<AVE#>.jpg (Nov 19)
+# Work files: ~/r3-work/palefire/sample_posts/ (build.py makes the 4:5 crops + preview.html; caption.txt per post).
+# Rella: every post PENDING, auto-publish off, dates are placeholders. Captions were drafted, then removed in Rella at
+# Avery's request (2026-12-03); the drafts stay in each caption.txt. Pale Fire still owes the facts listed under need.
+#
+# Loops: frames aligned with SIFT + RANSAC (pretzel on the glasses, pour on the mug logo), each frame change on a beat,
+# then `palefire social` (-14 LUFS). The pour uses the uncropped camera JPEGs for framing with each frame's own edit
+# color fitted on (cubic RGB fit, ~3/255 off the edit): Avery rejected the camera-JPEG color.
+
+shoot: /Volumes/Extreme SSD/R3 Media/PALE FIRE/2026/NOVEMBER   # client folder for music usage
+
+reels:
+  - id: hbg_pretzel
+    rella: {space: Pale Fire Brewing - Harrisonburg, content_id: 0c47f840-8a74-4bf9-98d0-9284ae0665ea, platforms: [instagram reel, facebook reel], date: 2026-12-09}
+    file: PF_pretzel_loop_music_SOCIAL.mp4        # HBG 18, 20-23; 16 beats, 10 s
+    music: ES_Dustyfied - Dusty Decks.mp3         # from 10.12 s (end of intro)
+    need: the second dip
+  - id: bas_pour
+    rella: {space: Pale Fire Basye, content_id: c428d043-ed9e-4049-9edd-a13e6f52b36b, platforms: [instagram reel, facebook reel], date: 2026-12-08}
+    file: PF_basye_pour_loop_v2_SOCIAL.mp4        # AVE10280-10284; 16 beats, 10 s
+    music: ES_Skeemers - Cecilia Lindh.mp3        # from 10.02 s
+    need: Mug Club perks and price
+
+# Carousels: 4:5 (1080x1350) crops, instagram post + facebook post.
+posts:
+  - id: hbg_gabf
+    rella: {space: Pale Fire Brewing - Harrisonburg, content_id: 8038d9cd-dfef-46cb-a7e9-75a0d5773389, date: 2026-12-07}
+    photos: [33, 32, 34]
+    need: which beer won GABF silver, and the category
+  - id: hbg_fourpacks
+    rella: {space: Pale Fire Brewing - Harrisonburg, content_id: 3f85fb7b-9656-4c0b-aa30-37811704c1d6, date: 2026-12-11}
+    photos: [1, 3, 4, 6]                          # Arrant IPA, Ludwig, Negative Boogie, Snow Miser
+    need: confirm all four are in the to-go cooler
+  - id: hbg_karaoke
+    rella: {space: Pale Fire Brewing - Harrisonburg, content_id: e86a40fb-7c4a-4f8b-8e06-d01704da0c65, date: 2026-12-12}
+    photos: [11, 13, 14, 15]
+    need: start time; are boas provided
+  - id: hbg_kitchen
+    rella: {space: Pale Fire Brewing - Harrisonburg, content_id: d45b73c6-2747-4671-8d6d-adf833dd50c3, date: 2026-12-14}
+    photos: [9, 8, 7]
+    need: kitchen guy's name
+  - id: hbg_pickle
+    rella: {space: Pale Fire Brewing - Harrisonburg, content_id: 318904aa-413a-4211-b48c-212a521b575d, date: 2026-12-16}
+    photos: [29, 30, 31]
+    need: pizza name and toppings
+  - id: hbg_pintpie
+    rella: {space: Pale Fire Brewing - Harrisonburg, content_id: 63bb2d4c-840d-4b52-8c39-788215dd793a, date: 2026-12-18}
+    photos: [27, 24, 26]
+    need: pizza, beer, and cocktail names
+  - id: hbg_brewday
+    rella: {space: Pale Fire Brewing - Harrisonburg, content_id: 0c0fb599-efe6-440f-90b2-5a7f8740c533, date: 2026-12-21}
+    photos: [16]
+    need: brewer's name, the beer, where the spent grain goes
+  - id: bas_singo
+    rella: {space: Pale Fire Basye, content_id: 31837f54-53e6-4bf1-85f4-cf7edbaddb59, date: 2026-12-10}
+    photos: [AVE10369, AVE10356, AVE10330, AVE10328, AVE10364]
+    need: Singo start time
+  - id: bas_mugclub
+    rella: {space: Pale Fire Basye, content_id: 2e965295-e64f-4d07-a07b-c61b7b11b5e3, date: 2026-12-15}
+    photos: [AVE10282, AVE10284, AVE10292, AVE10296]
+    need: Mug Club perks and price
+  - id: bas_taps
+    rella: {space: Pale Fire Basye, content_id: 3c2347b0-3c8d-45e7-9204-b57fbc904d05, date: 2026-12-17}
+    photos: [AVE10290, AVE10288, AVE10358]
+    need: current tap list (4th handle unreadable in the photo)
+  - id: bas_bartender
+    rella: {space: Pale Fire Basye, content_id: 59b60a2e-cb3f-469a-af8f-73913278dc46, date: 2026-12-19}
+    photos: [AVE10351, AVE10352, AVE10354, AVE10355]
+    need: bartender's name
